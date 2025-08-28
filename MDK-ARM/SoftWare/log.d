@@ -1,0 +1,9 @@
+software\log.o: ..\USER\Log\log.c
+software\log.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
+software\log.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h
+software\log.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h
+software\log.o: ..\USER\Log\log.h
+software\log.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
+software\log.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stddef.h
+software\log.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdbool.h
+software\log.o: ..\USER\Log\log_cfg.h
