@@ -1,0 +1,1 @@
+nrfx_timer_compare_event_address_get

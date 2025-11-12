@@ -1,0 +1,7 @@
+#GNU_INSTALL_ROOT := C:/Program Files (x86)/GNU Arm Embedded Toolchain/9 2020-q2-update/bin/
+#GNU_VERSION := 9.3.1
+#GNU_PREFIX := arm-none-eabi
+Z20 = D:/ENV
+GNU_INSTALL_ROOT := $(Z20)/arm-none-eabi-gcc-10.3/bin/
+GNU_VERSION := 13.3.1
+GNU_PREFIX := arm-none-eabi
