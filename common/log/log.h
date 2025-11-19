@@ -1,4 +1,4 @@
-﻿#ifndef __LOG_H__
+#ifndef __LOG_H__
 #define __LOG_H__
 
 #include <stdint.h>
@@ -54,6 +54,19 @@ extern "C" {
 #define _FLOAT_U(val)                                                                  \
   (int32_t)(val),                                                                      \
     (int32_t)((((val) > 0) ? (val) - (int32_t)(val) : (int32_t)(val) - (val)) * 100)
+
+/**
+ * @brief Direct float printing support for J-Link
+ * 直接支持浮点数打印的宏定义，适配SEGGER RTT
+ */
+#define LOG_FLOAT(val)     (int32_t)(val), (int32_t)((val - (int32_t)(val)) * 1000)
+#define LOG_FLOAT_PREC2(val) (int32_t)(val), (int32_t)((val - (int32_t)(val)) * 100)
+#define LOG_FLOAT_PREC3(val) (int32_t)(val), (int32_t)((val - (int32_t)(val)) * 1000)
+#define LOG_FLOAT_PREC4(val) (int32_t)(val), (int32_t)((val - (int32_t)(val)) * 10000)
+#define LOG_FLOAT_MARKER_FMT "%d.%03d"
+#define LOG_FLOAT_PREC2_MARKER_FMT "%d.%02d"
+#define LOG_FLOAT_PREC3_MARKER_FMT "%d.%03d"
+#define LOG_FLOAT_PREC4_MARKER_FMT "%d.%04d"
 
 #if !defined(LOG_OUTPUT_LVL)
 #error "Please configure static output log level (in log_cfg.h)"

@@ -214,7 +214,7 @@ void adcCallbackFunc(nrf_drv_saadc_evt_t const* pEvent) {
         my_flag.EMG_error = 1;
       else
         my_flag.EMG_error = 0;
-      LOGI("EMGEnvelop = %d\r\n", EMGEnvelop);
+      // LOGI("EMGEnvelop = %d\r\n", EMGEnvelop);
       emg_num = EMGEnvelop;
     }
     // emg_num[num] = EMGEnvelop;

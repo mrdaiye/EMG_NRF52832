@@ -1,10 +1,10 @@
-﻿/*
+/*
  * @Description:
  * @version:
  * @Author: DaiYe
  * @Date: 2024-11-26 18:10:42
  * @LastEditors: DaiYe
- * @LastEditTime: 2025-02-12 15:56:07
+ * @LastEditTime: 2025-11-19 16:10:23
  */
 #include "sdk_common.h"
 #include "app_serialport.h"
@@ -429,7 +429,7 @@ void app_nus_start_tx(uint16_t tx_handler, uint8_t* pData, uint16_t length) {
 }
 
 void app_nus_data_send(uint8_t* pData, uint16_t length) {
-  log_hexdump("TX2APP", 16, pData, length);
+  // log_hexdump("TX2APP", 16, pData, length); // 临时禁用发送数据转储以便查看调试输出
   // LOGD("NUS_DATA\r\n");
   if (g_stRt.hBleConn != BLE_CONN_HANDLE_INVALID && stDataNotify.bNotifyed) {
     app_nus_start_tx(stDataNotify.tx_handler, pData, length);

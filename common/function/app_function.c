@@ -36,6 +36,7 @@ int16_t        cell_num  = 0;      // 电池采集数据
 int16_t        emg_num   = 0;      // 肌电采集数据
 uint8_t        num_flag  = 0;      // 读取初始值flag
 float          ol_lsm[3] = { 0 };
+static bool    debug_print_enabled = true;  // 调试打印开关
 
 #pragma pack(1)  // 单字节对齐
 
@@ -132,7 +133,7 @@ void nus_rx_pack_proc(uint8_t* pData, uint32_t iLen)  // 拆包   ,传入ilen为
     case 0x01: {
     } break;
     case 0x02: {
-      log_hexdump("RX2APP", 16, pData, iLen);
+      // log_hexdump("RX2APP", 16, pData, iLen); // 临时禁用十六进制转储以便查看调试输出
     } break;
     case 0x03: {
       switch (pData[3]) {
@@ -188,7 +189,7 @@ void cell_detection(void) {
 void emg_detection(void) {
   if (my_flag.EMG_error) {
     nrf_gpio_pin_set(19);
-    LOGE("The emg is error.\r\n");
+    // LOGE("The emg is error.\r\n"); // 暂时注释EMG错误输出，避免影响调试信息显示
   }
 }
 
@@ -229,13 +230,15 @@ void lsm_init(void) {
   /* Accelerometer - analog filter */
   lsm6ds3tr_c_xl_filter_analog_set(&dev_ctx, LSM6DS3TR_C_XL_ANA_BW_400Hz);
   /*加速度计模拟链带宽选择400Hz*/
-  /* Accelerometer - LPF1 + LPF2 path */
-  lsm6ds3tr_c_xl_lp2_bandwidth_set(&dev_ctx, LSM6DS3TR_C_XL_LOW_NOISE_LP_ODR_DIV_100);
-  /*加速度复合滤波器默认，低通默认*/
-  /* Gyroscope - filtering chain */
-  lsm6ds3tr_c_gy_band_pass_set(&dev_ctx, LSM6DS3TR_C_HP_260mHz_LP1_STRONG);
-  /*角速度默认值*/
+  /* Accelerometer - LPF1 + LPF2 path - 调整为适中的低通滤波 */
+  lsm6ds3tr_c_xl_lp2_bandwidth_set(&dev_ctx, LSM6DS3TR_C_XL_LOW_NOISE_LP_ODR_DIV_9);
+  /*截止频率约1.39Hz，提供适中的滤波效果，平衡稳定性和响应性*/
+  /* Gyroscope - filtering chain - 禁用高通滤波器 */
+  lsm6ds3tr_c_gy_band_pass_set(&dev_ctx, LSM6DS3TR_C_HP_DISABLE_LP1_NORMAL);
+  /*禁用高通滤波器，使用正常低通滤波模式，减少高频噪声*/
   /* Read samples in polling mode (no int) */
+  /* 初始化IMU滤波器系统 */
+  IMU_FilterInit();
   LOGD("LSM init sucess\r\n");
 }
 
@@ -268,4 +271,34 @@ void lsm6ds3tr_c_read_data_polling() {
   IMU_Updata(acceleration_mg[0], acceleration_mg[1], acceleration_mg[2],
              angular_rate_mdps[0], angular_rate_mdps[1], angular_rate_mdps[2],
              SAMPLING_PERIOD);  // 姿态解算
+  
+  /* 打印欧拉角和EMG信号 - J-Link RTT输出 */
+  if (debug_print_enabled) {
+    print_euler_and_emg_data();
+  }
+}
+
+/**
+ * @brief 打印欧拉角和EMG数据到J-Link RTT
+ * @param 无
+ * @return 无
+ */
+void print_euler_and_emg_data(void) {
+  LOGI("=== 调试打印功能已启用 ===\r\n");
+  LOGI("Pitch=" LOG_FLOAT_PREC2_MARKER_FMT "°, Roll=" LOG_FLOAT_PREC2_MARKER_FMT "°, Yaw=" LOG_FLOAT_PREC2_MARKER_FMT "°, EMG=%d\r\n", 
+       LOG_FLOAT_PREC2(ol_lsm[0]), LOG_FLOAT_PREC2(ol_lsm[1]), LOG_FLOAT_PREC2(ol_lsm[2]), emg_num - reference_num);
+}
+
+/**
+ * @brief 设置调试打印功能开关
+ * @param enabled true=开启打印, false=关闭打印
+ * @return 无
+ */
+void set_debug_print_enabled(bool enabled) {
+  debug_print_enabled = enabled;
+  if (enabled) {
+    LOGI("DEBUG", "Debug printing enabled - 调试打印已开启");
+  } else {
+    LOGI("DEBUG", "Debug printing disabled - 调试打印已关闭");
+  }
 }
