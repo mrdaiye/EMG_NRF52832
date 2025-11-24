@@ -279,14 +279,19 @@ void lsm6ds3tr_c_read_data_polling() {
 }
 
 /**
- * @brief 打印欧拉角和EMG数据到J-Link RTT
+ * @brief 打印欧拉角和传感器数据到J-Link RTT
  * @param 无
  * @return 无
  */
 void print_euler_and_emg_data(void) {
-  LOGI("=== 调试打印功能已启用 ===\r\n");
-  LOGI("Pitch=" LOG_FLOAT_PREC2_MARKER_FMT "°, Roll=" LOG_FLOAT_PREC2_MARKER_FMT "°, Yaw=" LOG_FLOAT_PREC2_MARKER_FMT "°, EMG=%d\r\n", 
-       LOG_FLOAT_PREC2(ol_lsm[0]), LOG_FLOAT_PREC2(ol_lsm[1]), LOG_FLOAT_PREC2(ol_lsm[2]), emg_num - reference_num);
+  LOGI("=== 传感器数据调试打印 ===\r\n");
+  LOGI("加速度计(mg): AX=" LOG_FLOAT_PREC2_MARKER_FMT ", AY=" LOG_FLOAT_PREC2_MARKER_FMT ", AZ=" LOG_FLOAT_PREC2_MARKER_FMT "\r\n",
+       LOG_FLOAT_PREC2(acceleration_mg[0]), LOG_FLOAT_PREC2(acceleration_mg[1]), LOG_FLOAT_PREC2(acceleration_mg[2]));
+  LOGI("陀螺仪(mdps): GX=" LOG_FLOAT_PREC2_MARKER_FMT ", GY=" LOG_FLOAT_PREC2_MARKER_FMT ", GZ=" LOG_FLOAT_PREC2_MARKER_FMT "\r\n",
+       LOG_FLOAT_PREC2(angular_rate_mdps[0]), LOG_FLOAT_PREC2(angular_rate_mdps[1]), LOG_FLOAT_PREC2(angular_rate_mdps[2]));
+  LOGI("姿态角(°): Pitch=" LOG_FLOAT_PREC2_MARKER_FMT ", Roll=" LOG_FLOAT_PREC2_MARKER_FMT ", Yaw=" LOG_FLOAT_PREC2_MARKER_FMT "\r\n",
+       LOG_FLOAT_PREC2(ol_lsm[0]), LOG_FLOAT_PREC2(ol_lsm[1]), LOG_FLOAT_PREC2(ol_lsm[2]));
+  LOGI("EMG信号: %d\r\n", emg_num - reference_num);
 }
 
 /**
@@ -302,3 +307,4 @@ void set_debug_print_enabled(bool enabled) {
     LOGI("DEBUG", "Debug printing disabled - 调试打印已关闭");
   }
 }
+

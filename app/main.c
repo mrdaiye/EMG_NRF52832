@@ -171,7 +171,7 @@ void timer_500ms_handle(void* p_context) {
   // bsp_board_led_invert(BSP_BOARD_LED_0);
   app_wt_queue_timeout_clean();  // ��̨�����������дָ�ʱ����
   emg_detection();               // �缫Ƭ����쳣����
-  cell_detection();              // ��ص����͵ƹⱨ��
+  cell_detection();  // ��ص����͵ƹⱨ��
 }
 
 /************************************************************************************
@@ -454,20 +454,29 @@ int main(void) {
   app_fs_init();  // ���ڶ�ȡ��д��Ͳ����־����������ݵ�ģ��
   app_fs_change_addr(APP_SYS_CONF_ADDR, APP_SYS_CONF_ADDR + 0x4000);
   app_sys_conf_load();  //
-  
+
+  // IMU初始化 - 从Flash加载校准参数
+  LOGI("Initializing IMU with flash calibration data...\r\n");
+
+  // 强制清除可能存在的错误校准数据（解决欧拉角漂移问题）
+  LOGI("Force clearing any corrupted calibration data...\r\n");
+  IMU_ForceClearCalibration();
+
+  IMU_InitWithFlashLoad();
+  LOGI("IMU initialization completed\r\n");
+
   // 初始化设备状态
   LOGI("[STATE_TEST] Initializing device state...\r\n");
   app_device_state_reset();
-  LOGI("[STATE_TEST] Default device state initialized: EMG=%d, Notify=%d, Ref=%d\r\n", 
-       g_device_state.emg_data_collection_enabled,
-       g_device_state.notification_enabled,
+  LOGI("[STATE_TEST] Default device state initialized: EMG=%d, Notify=%d, Ref=%d\r\n",
+       g_device_state.emg_data_collection_enabled, g_device_state.notification_enabled,
        g_device_state.reference_num);
-  
+
   // 尝试恢复之前保存的设备状态
   app_device_state_restore();
-  LOGI("[STATE_TEST] After state restore - Current device state: EMG=%d, Notify=%d, Ref=%d\r\n", 
-       g_device_state.emg_data_collection_enabled,
-       g_device_state.notification_enabled,
+  LOGI("[STATE_TEST] After state restore - Current device state: EMG=%d, Notify=%d, "
+       "Ref=%d\r\n",
+       g_device_state.emg_data_collection_enabled, g_device_state.notification_enabled,
        g_device_state.reference_num);
 
   // RTC_Init();      // RTC2��ʼ��
@@ -515,18 +524,23 @@ int main(void) {
     if (g_stRt.bReboot == true) {
       LOGI("[STATE_TEST] Rebooting device - saving current state\r\n");
       app_sys_conf_save();
-      
+
+      // 保存IMU校准参数到Flash
+      LOGI("Saving IMU calibration parameters to flash...\r\n");
+      IMU_SaveCalibrationToFlash();
+      LOGI("IMU calibration parameters saved\r\n");
+
       // 保存设备工作状态
-      LOGI("[STATE_TEST] Saving device state before reboot: EMG=%d, Notify=%d, Ref=%d\r\n", 
-           g_device_state.emg_data_collection_enabled,
-           g_device_state.notification_enabled,
-           g_device_state.reference_num);
+      LOGI(
+        "[STATE_TEST] Saving device state before reboot: EMG=%d, Notify=%d, Ref=%d\r\n",
+        g_device_state.emg_data_collection_enabled, g_device_state.notification_enabled,
+        g_device_state.reference_num);
       app_device_state_save();
-      
+
       LOGI("[STATE_TEST] Rebooting in 1 second...\r\n");
       nrf_delay_ms(1000);
       NVIC_SystemReset();
     }
-    idle_state_handler();  // 低功耗������Կ
+    idle_state_handler();  // 低功耗处理器空闲
   }
 }
