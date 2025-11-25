@@ -4,9 +4,10 @@
  * @Author: DaiYe
  * @Date: 2024-11-29 14:19:59
  * @LastEditors: DaiYe
- * @LastEditTime: 2025-11-12 15:47:54
+ * @LastEditTime: 2025-11-25 16:00:01
  */
 #include "app_function.h"
+#include <stdbool.h>
 #include "main.h"
 #include "board_adc.h"
 #include "lsm6ds3tr-c_reg.h"
@@ -36,7 +37,7 @@ int16_t        cell_num  = 0;      // 电池采集数据
 int16_t        emg_num   = 0;      // 肌电采集数据
 uint8_t        num_flag  = 0;      // 读取初始值flag
 float          ol_lsm[3] = { 0 };
-static bool    debug_print_enabled = true;  // 调试打印开关
+static uint8_t    debug_print_enabled = 0;  // 调试打印开关
 
 #pragma pack(1)  // 单字节对齐
 
@@ -223,10 +224,10 @@ void lsm_init(void) {
   lsm6ds3tr_c_xl_full_scale_set(&dev_ctx, LSM6DS3TR_C_2g);      /*加速度计量程+-2g*/
   lsm6ds3tr_c_gy_full_scale_set(&dev_ctx, LSM6DS3TR_C_2000dps); /*角速度量程2000dps*/
   /* Set Output Data Rate for Acc and Gyro */
-  lsm6ds3tr_c_xl_data_rate_set(&dev_ctx, LSM6DS3TR_C_XL_ODR_12Hz5);
-  /*加速度输出速率12.5Hz*/
-  lsm6ds3tr_c_gy_data_rate_set(&dev_ctx, LSM6DS3TR_C_GY_ODR_12Hz5);
-  /*角速度输出速率12.5*/
+  lsm6ds3tr_c_xl_data_rate_set(&dev_ctx, LSM6DS3TR_C_GY_ODR_26Hz);
+  /*加速度输出速率26Hz*/
+  lsm6ds3tr_c_gy_data_rate_set(&dev_ctx, LSM6DS3TR_C_GY_ODR_26Hz);
+  /*角速度输出速率26Hz*/
   /* Accelerometer - analog filter */
   lsm6ds3tr_c_xl_filter_analog_set(&dev_ctx, LSM6DS3TR_C_XL_ANA_BW_400Hz);
   /*加速度计模拟链带宽选择400Hz*/
@@ -284,14 +285,7 @@ void lsm6ds3tr_c_read_data_polling() {
  * @return 无
  */
 void print_euler_and_emg_data(void) {
-  LOGI("=== 传感器数据调试打印 ===\r\n");
-  LOGI("加速度计(mg): AX=" LOG_FLOAT_PREC2_MARKER_FMT ", AY=" LOG_FLOAT_PREC2_MARKER_FMT ", AZ=" LOG_FLOAT_PREC2_MARKER_FMT "\r\n",
-       LOG_FLOAT_PREC2(acceleration_mg[0]), LOG_FLOAT_PREC2(acceleration_mg[1]), LOG_FLOAT_PREC2(acceleration_mg[2]));
-  LOGI("陀螺仪(mdps): GX=" LOG_FLOAT_PREC2_MARKER_FMT ", GY=" LOG_FLOAT_PREC2_MARKER_FMT ", GZ=" LOG_FLOAT_PREC2_MARKER_FMT "\r\n",
-       LOG_FLOAT_PREC2(angular_rate_mdps[0]), LOG_FLOAT_PREC2(angular_rate_mdps[1]), LOG_FLOAT_PREC2(angular_rate_mdps[2]));
-  LOGI("姿态角(°): Pitch=" LOG_FLOAT_PREC2_MARKER_FMT ", Roll=" LOG_FLOAT_PREC2_MARKER_FMT ", Yaw=" LOG_FLOAT_PREC2_MARKER_FMT "\r\n",
-       LOG_FLOAT_PREC2(ol_lsm[0]), LOG_FLOAT_PREC2(ol_lsm[1]), LOG_FLOAT_PREC2(ol_lsm[2]));
-  LOGI("EMG信号: %d\r\n", emg_num - reference_num);
+
 }
 
 /**
@@ -307,4 +301,4 @@ void set_debug_print_enabled(bool enabled) {
     LOGI("DEBUG", "Debug printing disabled - 调试打印已关闭");
   }
 }
-
+
