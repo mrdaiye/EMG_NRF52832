@@ -163,11 +163,8 @@ static void on_hvx_tx_complete(ble_nus_t* p_nus, ble_evt_t const* p_ble_evt) {
 void ble_nus_on_ble_evt(
   ble_evt_t const* p_ble_evt,
   void*            p_context) {  // 当主机写入数据，会触发ble_nus_on_ble_evt函数
-  uint16_t conn_handle = p_ble_evt->evt.gap_evt.conn_handle;
-  uint16_t role        = ble_conn_state_role(conn_handle);
-
-  if ((role == BLE_GAP_ROLE_CENTRAL)  // 判断角色
-      || (p_ble_evt->header.evt_id == BLE_GAP_EVT_ADV_REPORT)) {
+  // 只处理从机相关事件，过滤掉广播事件
+  if (p_ble_evt->header.evt_id == BLE_GAP_EVT_ADV_REPORT) {
     return;
   }
 

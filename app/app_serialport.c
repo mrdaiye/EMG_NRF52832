@@ -152,10 +152,9 @@ void serialplot_cent_pkg(uint8_t* pBuf, uint32_t len) {
  *	@retval		void
  ***********************************************************************************/
 void app_uart_data_proc(uint8_t* pData, uint32_t iLen) {
-  int      iDataLen  = pData[2] - 1;
-  uint16_t usTxChar  = 0;
-  uint8_t  aucTmp[4] = { 0 };
-  bool     bSw       = false;
+  int     iDataLen  = pData[2] - 1;
+  uint8_t aucTmp[4] = { 0 };
+  bool    bSw       = false;
 
   if (pData[0] == 0x01 && iDataLen == iLen - 5) {
     if (pData[1] == 0x00) {
@@ -184,9 +183,6 @@ void app_uart_data_proc(uint8_t* pData, uint32_t iLen) {
       }
     } else {
       switch (pData[3]) {
-      case BTM_UNBOND_DEV:  // 主端解绑
-        btm_cent_unbond();
-        break;
 
       case BTM_SCAN_SW:  // 主端扫描开关
         if (iDataLen >= 1) {
@@ -199,20 +195,6 @@ void app_uart_data_proc(uint8_t* pData, uint32_t iLen) {
           aucTmp[0] = g_stSysConf.scanEnable ? 0x01 : 0x00;
           app_periph_proto_pkg(BTM_SCAN_SW, (uint8_t*)aucTmp, 1);
         }
-        break;
-
-      case BTM_CENT_TRANS:                      // 主端传输
-        usTxChar = (pData[4] << 8) | pData[5];  // 句柄？
-
-        // 发送或遇忙入队列
-        if (btm_cent_send_data(usTxChar, pData + 6, iDataLen - 2) == NRF_ERROR_BUSY) {
-          btm_tx_enqueue(usTxChar, pData + 6, iDataLen - 2);
-        }
-        break;
-
-      case BTM_CENT_RESTART_SCAN:  // 重新启动扫描
-        LOGI("restart_scan!!!\r\n");
-        btm_cent_restart_scan();
         break;
 
       default:

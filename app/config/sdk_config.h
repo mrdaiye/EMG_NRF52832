@@ -139,7 +139,7 @@
 
 // <o> MAX_SERVICE_COUNT - Maximum count of services to find.
 #ifndef MAX_SERVICE_COUNT
-#define MAX_SERVICE_COUNT 8  // 6
+#define MAX_SERVICE_COUNT 6  // 6
 #endif
 
 // <o> MINIMUM_CONNECTION_INTERVAL - Minimum connection interval in milliseconds.
@@ -206,7 +206,7 @@
 // slave latency that will not be renegotiated.
 
 #ifndef NRF_BLE_CONN_PARAMS_MAX_SLAVE_LATENCY_DEVIATION
-#define NRF_BLE_CONN_PARAMS_MAX_SLAVE_LATENCY_DEVIATION 499
+#define NRF_BLE_CONN_PARAMS_MAX_SLAVE_LATENCY_DEVIATION 100
 #endif
 
 // <o> NRF_BLE_CONN_PARAMS_MAX_SUPERVISION_TIMEOUT_DEVIATION - The largest acceptable
@@ -293,13 +293,13 @@
 // <o> NRF_BLE_SCAN_MIN_CONNECTION_INTERVAL - Determines minimum connection interval in
 // milliseconds.
 #ifndef NRF_BLE_SCAN_MIN_CONNECTION_INTERVAL
-#define NRF_BLE_SCAN_MIN_CONNECTION_INTERVAL 100  // 20  // 100
+#define NRF_BLE_SCAN_MIN_CONNECTION_INTERVAL 8  // 20  // 100
 #endif
 
 // <o> NRF_BLE_SCAN_MAX_CONNECTION_INTERVAL - Determines maximum connection interval in
 // milliseconds.
 #ifndef NRF_BLE_SCAN_MAX_CONNECTION_INTERVAL
-#define NRF_BLE_SCAN_MAX_CONNECTION_INTERVAL 500
+#define NRF_BLE_SCAN_MAX_CONNECTION_INTERVAL 100
 #endif
 
 // <o> NRF_BLE_SCAN_SLAVE_LATENCY - Determines the slave latency in counts of connection
@@ -382,7 +382,7 @@
 // <i> Enable/disable central-specific Peer Manager functionality.
 
 #ifndef PM_CENTRAL_ENABLED
-#define PM_CENTRAL_ENABLED 1
+#define PM_CENTRAL_ENABLED 0
 #endif
 
 // <q> PM_SERVICE_CHANGED_ENABLED  - Enable/disable the service changed management for

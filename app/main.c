@@ -4,9 +4,12 @@
  * 2024-11-27
  */
 #include "main.h"
-#include "ble_m.h"
 #include "ble_d.h"
 #include "pm_m.h"
+#include "peer_manager.h"
+
+// BLE连接配置标签
+#define APP_BLE_CONN_CFG_TAG 1
 #include "app_fstorage.h"
 #include "app_protocol.h"
 #include "ble_srv_common.h"
@@ -45,8 +48,7 @@ APP_TIMER_DEF(m_scan_manage_timer);  // ����ɨ��
 // APP_TIMER_DEF(m_60s_timer);
 APP_TIMER_DEF(m_500ms_timer);  // �����㲥
 APP_TIMER_DEF(m_100ms_timer);  // ���������̰��ж�
-APP_TIMER_DEF(m_lsm_timer);    // ���ݲɼ�
-APP_TIMER_DEF(m_emg_timer);    // ���ݲɼ�
+APP_TIMER_DEF(m_emg_timer);    // ���ݲɼ�(统一处理所有传感器数据)
 // APP_TIMER_DEF(m_nus_send_timer);    // ���ݷ���
 
 __ALIGN(4) app_runtime_t g_stRt       = { 0 };
@@ -169,9 +171,8 @@ void timer_500ms_handle(void* p_context) {
   //     us1Scnt = 0;
   //   }
   // bsp_board_led_invert(BSP_BOARD_LED_0);
-  app_wt_queue_timeout_clean();  // ��̨�����������дָ�ʱ����
-  emg_detection();               // �缫Ƭ����쳣����
-  cell_detection();  // ��ص����͵ƹⱨ��
+  emg_detection();   // 芯片异常检测
+  cell_detection();  // 电池检测
 }
 
 /************************************************************************************
@@ -186,10 +187,7 @@ void timer_init(void) {
   ret_code_t err_code = app_timer_init();
   APP_ERROR_CHECK(err_code);
   err_code =
-    app_timer_create(&m_lsm_timer, APP_TIMER_MODE_REPEATED, lsm_sensor_timeout_handler);
-  APP_ERROR_CHECK(err_code);
-
-  err_code =
+    // 使用一个定时器统一处理所有传感器数据采集和发送
     app_timer_create(&m_emg_timer, APP_TIMER_MODE_REPEATED, emg_sensor_timeout_handler);
   APP_ERROR_CHECK(err_code);
 
@@ -206,15 +204,12 @@ void timer_init(void) {
 }
 
 void app_start_lsm_timer(void) {
-  app_timer_stop(m_lsm_timer);
-  ret_code_t err_code = app_timer_start(m_lsm_timer, APP_TIMER_TICKS(50), NULL);
-  APP_ERROR_CHECK(err_code);
+  // 只启用I2C，定时器由emg_timer统一控制
   I2C_Enable();
 }
 
 void app_stop_lsm_timer(void) {
-  ret_code_t err_code = app_timer_stop(m_lsm_timer);
-  APP_ERROR_CHECK(err_code);
+  // 只禁用I2C，定时器由emg_timer统一控制
   I2C_Disable();
 }
 
@@ -240,19 +235,16 @@ void app_start_scan_timer(void) {
   app_timer_start(m_scan_manage_timer, APP_TIMER_TICKS(30000), NULL);
 }
 void app_io_init(void) {
-  nrf_gpio_cfg_output(BLE_CENTRAL_STATE_PIN);  // ��������led
-  nrf_gpio_cfg_output(BLE_PERPH_STATE_PIN);    // �ӻ�����led
-  nrf_gpio_cfg_output(BLE_POWER_ENABLE);       // ��Դ��������
+  nrf_gpio_cfg_output(BLE_PERPH_STATE_PIN);  // 从机连接状态LED
+  nrf_gpio_cfg_output(BLE_POWER_ENABLE);     // 电源控制引脚
   // nrf_gpio_cfg_input(BLE_TRANS_PIN, NRF_GPIO_PIN_PULLDOWN);
-  nrf_gpio_cfg_input(BUTTON_START, NRF_GPIO_PIN_PULLUP);  // ��������ʹ������
+  nrf_gpio_cfg_input(BUTTON_START, NRF_GPIO_PIN_PULLUP);  // 按键启动扫描
 }
 
 void app_ble_perph_conn_state(bool bConn) {
   nrf_gpio_pin_write(BLE_PERPH_STATE_PIN, bConn ? 1 : 0);
 }
-void app_ble_central_conn_state(bool bConn) {
-  nrf_gpio_pin_write(BLE_CENTRAL_STATE_PIN, bConn ? 1 : 0);
-}
+
 /*���Ƶ�Ƭ����Դ*/
 void app_ble_power_conn_state(bool bConn) {
   nrf_gpio_pin_write(BLE_POWER_ENABLE, bConn ? 1 : 0);
@@ -345,16 +337,15 @@ void app_delete_bonds(void) {
  * @param[in]   p_context   Unused.
  */
 static void ble_evt_handler(ble_evt_t const* p_ble_evt, void* p_context) {
-  uint16_t conn_handle = p_ble_evt->evt.gap_evt.conn_handle;
-  uint16_t role        = ble_conn_state_role(conn_handle);
-
-  // on_ble_evt(conn_handle, p_ble_evt);
-
-  if (role == BLE_GAP_ROLE_PERIPH) {  // �����
+  // 只处理从机端事件
+  if (p_ble_evt->evt.gap_evt.conn_handle != BLE_CONN_HANDLE_INVALID) {
+    uint16_t role = ble_conn_state_role(p_ble_evt->evt.gap_evt.conn_handle);
+    if (role == BLE_GAP_ROLE_PERIPH) {  // 从机角色
+      on_ble_peripheral_evt(p_ble_evt);
+    }
+  } else {
+    // 处理无连接的事件，如广播报告等
     on_ble_peripheral_evt(p_ble_evt);
-  } else if ((role == BLE_GAP_ROLE_CENTRAL)  // �ͻ���
-             || (p_ble_evt->header.evt_id == BLE_GAP_EVT_ADV_REPORT)) {
-    on_ble_central_evt(p_ble_evt);
   }
 }
 
@@ -384,8 +375,8 @@ static void ble_stack_init(void) {
   LOGD("BLE_STACK_INIT OK, APP RAM available %d Bytes\r\n",
        0x20000000 + NRF_FICR->INFO.RAM * 1024 - ram_start);
 
-  // ΪBLE�¼�ע�ᴦ������.
-  NRF_SDH_BLE_OBSERVER(m_ble_observer, APP_BLE_OBSERVER_PRIO, ble_evt_handler, NULL);
+  // 为BLE事件注册观察者.
+  NRF_SDH_BLE_OBSERVER(m_ble_observer, 1, ble_evt_handler, NULL);
 }
 
 /************************************************************************************
@@ -402,15 +393,13 @@ void app_ble_init(void) {
   // gap��ʼ��
   gap_params_init();
   gatt_init();
-  // �㲥��ʼ��
+  // 广播初始化
   advertising_init();
   conn_params_init();
   peer_manager_init();
 
-  sd_ble_gap_tx_power_set(BLE_GAP_TX_POWER_ROLE_SCAN_INIT, BLE_CONN_HANDLE_INVALID, 4);
-
-  sd_ble_opt_set(BLE_GATTC_OPT_UUID_DISC,
-                 &(ble_opt_t){ .gattc_opt.uuid_disc.auto_add_vs_enable = 1 });
+  // 只设置从机端的发射功率
+  sd_ble_gap_tx_power_set(BLE_GAP_TX_POWER_ROLE_ADV, BLE_CONN_HANDLE_INVALID, 4);
 }
 
 /************************************************************************************

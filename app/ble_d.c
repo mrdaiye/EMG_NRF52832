@@ -1,11 +1,12 @@
 #include "main.h"
-#include "ble_m.h"
 #include "ble_d.h"
 #include "app_protocol.h"
 #include "app_utils.h"
 #include "ble_nus.h"
 #include "app_function.h"
 #include "app_device_state.h"
+
+#define APP_BLE_CONN_CFG_TAG 1  // BLE连接配置标签
 
 /** Manufacturer Name String. */
 #define BLE_DIS_MANUFACTURER_NAME "Hesi"
@@ -96,27 +97,27 @@ void on_ble_peripheral_evt(ble_evt_t const* p_ble_evt) {
     LOGD("CONN :0X%x\r\n", g_stRt.hBleConn);
     APP_ERROR_CHECK(err_code);
     app_ble_perph_conn_state(true);  // ����ָʾ״̬����
-    
+
     // 尝试恢复之前保存的工作状态
     LOGI("Attempting to restore previous device state...\r\n");
     app_device_state_restore();
-    
+
     break;
 
   case BLE_GAP_EVT_DISCONNECTED:  // BLEδ�����¼�
     LOGI("PERIPHERAL: Disconnected, handle %d, reason 0x%x.\r\n",
          p_ble_evt->evt.gap_evt.conn_handle,
          p_ble_evt->evt.gap_evt.params.disconnected.reason);
-    
+
     // 保存当前工作状态
     LOGI("Saving device state before disconnect...\r\n");
     // 保持肌电数据采集状态
     // 保存通知状态
     g_device_state.notification_enabled = stDataNotify.bNotifyed;
-    
+
     // 保存工作状态到非易失性存储
     app_device_state_save();
-    
+
     g_stRt.bleMaxMtu = 0;
     g_stRt.hBleConn  = BLE_CONN_HANDLE_INVALID;
     app_nus_state_clear();
@@ -198,11 +199,12 @@ void on_ble_peripheral_evt(ble_evt_t const* p_ble_evt) {
          (p_phy_evt->status == BLE_HCI_STATUS_CODE_SUCCESS) ? "accepted" : "rejected",
          ut_phy_str(&phys));
   } break;
-  
+
   case BLE_GAP_EVT_AUTH_KEY_REQUEST:
     LOGD("BLE_GAP_EVT_AUTH_KEY_REQUEST\r\n");
-    err_code = sd_ble_gap_auth_key_reply(
-      p_ble_evt->evt.gap_evt.conn_handle, BLE_GAP_AUTH_KEY_TYPE_PASSKEY, (uint8_t*)STATIC_PASSKEY);
+    err_code = sd_ble_gap_auth_key_reply(p_ble_evt->evt.gap_evt.conn_handle,
+                                         BLE_GAP_AUTH_KEY_TYPE_PASSKEY,
+                                         (uint8_t*)STATIC_PASSKEY);
     APP_ERROR_CHECK(err_code);
     LOGI("使用静态PIN码 '001234' 响应认证请求\r\n");
     break;
@@ -399,8 +401,7 @@ static void services_init(void) {
 
   // ��ʼ������дģ�顣
   qwr_init.error_handler = nrf_qwr_error_handler;
-  err_code =
-    nrf_ble_qwr_init(&m_qwr, &qwr_init);  // ����дģ���Ǵ���BLEͨ���е����ݴ���ʹ洢
+  err_code = nrf_ble_qwr_init(&m_qwr, &qwr_init);  // ����дģ���Ǵ���BLEͨ���е����ݴ���ʹ洢
   APP_ERROR_CHECK(err_code);
   // ��ʼ��DFU
   // ���첽SVCI�ӿڳ�ʼ��Ϊ�������س���

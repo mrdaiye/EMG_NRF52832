@@ -1,25 +1,23 @@
 #ifndef __APP_PROTOCOL_H__
 #define __APP_PROTOCOL_H__
 
-#include "ble_m.h"
-
-#define BG_RET_SUCCESS           0   /**< Õý³£·µ»Ø */
-#define BG_ERR_PARAM             -1  /**< ²ÎÊý´íÎó */
-#define BG_ERR_CONNECT           -2  /**< Á¬½ÓÉè±¸Ê§°Ü */
-#define BG_ERR_EXCEED_CONNECTION -3  /**< ³¬¹ýÍø¹Ø×î´óÁ¬½ÓÊý */
-#define BG_ERR_DISCONNECT        -4  /**< ¶Ï¿ªÁ¬½ÓÉè±¸Ê§°Ü */
-#define BG_ERR_DEV_NOT_CONNECTED -5  /**< Éè±¸Î´Á¬½Ó */
-#define BG_ERR_UNKNOW_CHAR       -6  /**< ÌØÕ÷Í¨µÀ²»´æÔÚ */
-#define BG_ERR_READ_CHAR         -7  /**< ¶ÁÈ¡ÌØÕ÷Í¨µÀ´íÎó */
-#define BG_ERR_WRITE_CHAR        -8  /**< Ð´ÈëÌØÕ÷Í¨µÀ´íÎó */
-#define BG_ERR_WHITELIST_FULL    -9  /**< °×Ãûµ¥´æ´¢¿Õ¼ä²»×ã */
-#define BG_ERR_ITEM_NOT_EXIST    -10 /**< °×Ãûµ¥ÌõÄ¿²»´æÔÚ */
-#define BG_ERR_BUSY              -11 /**< Íø¹ØÃ¦ */
-#define BG_ERR_NOT_SCANED        -12 /**< Ã»ÓÐÔÚÉ¨ÃèÁÐ±íÖÐ·¢ÏÖµ±Ç°Éè±¸MAC */
-#define BG_ERR_TIMEOUT           -13 /**< ³¬Ê± */
+#define BG_RET_SUCCESS           0   /**< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
+#define BG_ERR_PARAM             -1  /**< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
+#define BG_ERR_CONNECT           -2  /**< ï¿½ï¿½ï¿½ï¿½ï¿½è±¸Ê§ï¿½ï¿½ */
+#define BG_ERR_EXCEED_CONNECTION -3  /**< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
+#define BG_ERR_DISCONNECT        -4  /**< ï¿½Ï¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½è±¸Ê§ï¿½ï¿½ */
+#define BG_ERR_DEV_NOT_CONNECTED -5  /**< ï¿½è±¸Î´ï¿½ï¿½ï¿½ï¿½ */
+#define BG_ERR_UNKNOW_CHAR       -6  /**< ï¿½ï¿½ï¿½ï¿½Í¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
+#define BG_ERR_READ_CHAR         -7  /**< ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½Í¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
+#define BG_ERR_WRITE_CHAR        -8  /**< Ð´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
+#define BG_ERR_WHITELIST_FULL    -9  /**< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½æ´¢ï¿½Õ¼ä²»ï¿½ï¿½ */
+#define BG_ERR_ITEM_NOT_EXIST    -10 /**< ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
+#define BG_ERR_BUSY              -11 /**< ï¿½ï¿½ï¿½ï¿½Ã¦ */
+#define BG_ERR_NOT_SCANED        -12 /**< Ã»ï¿½ï¿½ï¿½ï¿½É¨ï¿½ï¿½ï¿½Ð±ï¿½ï¿½Ð·ï¿½ï¿½Öµï¿½Ç°ï¿½è±¸MAC */
+#define BG_ERR_TIMEOUT           -13 /**< ï¿½ï¿½Ê± */
 
 void app_process_cmd(const char* pBuf, uint16_t usLen);
-// void     app_lbs_service_init(void);  // Ë½ÓÐ·þÎñ³õÊ¼»¯
+// void     app_lbs_service_init(void);  // Ë½ï¿½Ð·ï¿½ï¿½ï¿½ï¿½Ê¼ï¿½ï¿½
 // uint32_t ble_lbs_init(ble_lbs_t* p_lbs, const ble_lbs_init_t* p_lbs_init);
 
 #endif

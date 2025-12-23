@@ -4,13 +4,12 @@
  * @Author: DaiYe
  * @Date: 2024-11-26 18:10:42
  * @LastEditors: DaiYe
- * @LastEditTime: 2024-11-29 16:01:41
+ * @LastEditTime: 2025-12-23 17:02:49
  */
 #include "main.h"
 #include "app_protocol.h"
 #include "app_serialport.h"
 #include "app_utils.h"
-#include "ble_m.h"
 
 void app_process_cmd(const char* pBuf, uint16_t usLen) {
 }

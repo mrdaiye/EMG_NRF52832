@@ -1,5 +1,5 @@
 #include "main.h"
-#include "ble_m.h"
+#include "ble_gap.h"
 #include "app_utils.h"
 
 uint32_t ut_get_tick(void) {

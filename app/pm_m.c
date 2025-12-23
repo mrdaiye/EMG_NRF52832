@@ -1,6 +1,5 @@
 #include "pm_m.h"
 #include "ble_conn_state.h"
-#include "ble_m.h"
 #include "fds.h"
 #include "sdk_errors.h"
 #include "sdk_config.h"

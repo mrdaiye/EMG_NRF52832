@@ -87,10 +87,10 @@
 // #define MIN_CONN_INTERVAL 6  //(uint16_t) MSEC_TO_UNITS(8, UNIT_1_25_MS)
 // #define MIN_CONN_INTERVAL (uint16_t) MSEC_TO_UNITS(8, UNIT_1_25_MS)
 // #define MAX_CONN_INTERVAL (uint16_t) MSEC_TO_UNITS(50, UNIT_1_25_MS)
-#define MIN_CONN_INTERVAL (uint16_t)MSEC_TO_UNITS(15, UNIT_1_25_MS)
-#define MAX_CONN_INTERVAL (uint16_t)MSEC_TO_UNITS(15, UNIT_1_25_MS)
+#define MIN_CONN_INTERVAL (uint16_t)MSEC_TO_UNITS(8, UNIT_1_25_MS)
+#define MAX_CONN_INTERVAL (uint16_t)MSEC_TO_UNITS(100, UNIT_1_25_MS)
 // #define SUPER_TIMEOUT     (uint16_t) MSEC_TO_UNITS(30000, UNIT_10_MS)
-#define SUPER_TIMEOUT     (uint16_t)MSEC_TO_UNITS(2000, UNIT_10_MS)
+#define SUPER_TIMEOUT     (uint16_t)MSEC_TO_UNITS(30000, UNIT_10_MS)
 
 #define STATIC_PASSKEY "001234"
 
@@ -112,14 +112,16 @@ typedef struct {
 } btm_tx_elem_t;
 
 typedef enum {
-  BTM_SCAN_DEV          = 0xB1,  // ɨ��ָ�����ƿ�ͷ�������豸
-  BTM_DEV_LIST          = 0xB2,  // ����ɨ�赽�������豸  ����:����(���32)+MAC(6)
-  BTM_CONN_DEV          = 0xB3,  // ��������ָ��MAC�������豸 ����:MAC(6)
-  BTM_DISC_DEV          = 0xB4,  // ���˶Ͽ������豸����
-  BTM_BOND_DEV          = 0xB5,  // ���˰������豸 ����:MAC(6)  ��������Ϊ��ѯ
-  BTM_UNBOND_DEV        = 0xB6,  // ���˽�������豸
-  BTM_CENT_TRANS        = 0xB8,  // ��������͸�� CHAR: 0xXXXX(uint16) + data
-  BTM_CENT_RESP         = 0xB9,  // ����͸����Ӧ 0���ɹ�   ������ʧ��
+  BTM_SCAN_DEV   = 0xB1,  // ɨ��ָ�����ƿ�ͷ�������豸
+  BTM_DEV_LIST   = 0xB2,  // ����ɨ�赽�������豸  ����:����(���32)+MAC(6)
+  BTM_CONN_DEV   = 0xB3,  // ��������ָ��MAC�������豸 ����:MAC(6)
+  BTM_DISC_DEV   = 0xB4,  // ���˶Ͽ������豸����
+  BTM_BOND_DEV   = 0xB5,  // ���˰������豸 ����:MAC(6)  ��������Ϊ��ѯ
+  BTM_UNBOND_DEV = 0xB6,  // ���˽�������豸
+  BTM_CENT_TRANS =
+    0xB8,  // ��������͸�� CHAR: 0xXXXX(uint16) + data
+  BTM_CENT_RESP =
+    0xB9,  // ����͸����Ӧ 0���ɹ�   ������ʧ��
   BTM_BONDED_MAC        = 0xBA,  // �����Ѱ󶨵��豸
   BTM_CENT_RESTART_SCAN = 0xBB,  // ��������ɨ��
   BTM_BOND_STATE        = 0xBC,  // �����Ƿ���豸
@@ -129,7 +131,8 @@ typedef enum {
   BTM_PERIPH_NAME  = 0xC2,  // ���û��ѯ��������
   BTM_PERIPH_SW    = 0xC3,  // ���������㲥
   BTM_PERIPH_TRANS = 0xC8,  // �Ӷ�����͸��  CHAR: 0xXXXX(uint16) + data
-  BTM_PERIPH_RESP  = 0xC9,  // �Ӷ�͸����Ӧ 0���ɹ�   ������ʧ��
+  BTM_PERIPH_RESP =
+    0xC9,  // �Ӷ�͸����Ӧ 0���ɹ�   ������ʧ��
 
   BTM_EMG          = 0xCA,  // ����emg�ɼ�
   BTM_Attitude     = 0xCB,  // ������̬�ɼ�
@@ -174,7 +177,6 @@ void     app_sys_conf_save(void);
 void     app_sys_conf_default(void);
 void     app_sys_conf_load(void);
 void     app_ble_perph_conn_state(bool bConn);
-void     app_ble_central_conn_state(bool bConn);
 void     app_delete_bonds(void);
 uint64_t get_now(void);
 void     app_stop_scan_timer(void);

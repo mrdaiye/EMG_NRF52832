@@ -9,7 +9,7 @@
 #define OP_WRITE_CHAR       2
 #define OP_REPORT_CONNECTED 3
 
-NRF_BLE_SCAN_DEF(m_scan); /**< É¨ÃèÄ£¿éÊµÀý¡£ */
+NRF_BLE_SCAN_DEF(m_scan); /**< É¨ï¿½ï¿½Ä£ï¿½ï¿½Êµï¿½ï¿½ï¿½ï¿½ */
 // NRF_BALLOC_DEF(m_srv_pool, sizeof(device_srv_t), NRF_SDH_BLE_CENTRAL_LINK_COUNT);
 
 scanned_device_t m_scaned_dev[DEVICE_TO_FIND_MAX];
@@ -33,32 +33,33 @@ static char* mp_roles_str[] = {
 ble_gap_conn_params_t const m_connParam = { MIN_CONN_INTERVAL, MAX_CONN_INTERVAL,
                                             NRF_BLE_SCAN_SLAVE_LATENCY, SUPER_TIMEOUT };
 
-// µÈ´ýÁ¬½Ó¶ÓÁÐ¶¨Òå
+// ï¿½È´ï¿½ï¿½ï¿½ï¿½Ó¶ï¿½ï¿½Ð¶ï¿½ï¿½ï¿½
 #define MAX_WAIT_CONNECT_NUM 6
 typedef struct {
   uint8_t addr[BLE_GAP_ADDR_LEN];
-  uint8_t flag;  // 0:ÎÞÐ§   1£ºÓÐÐ§
+  uint8_t flag;  // 0:ï¿½ï¿½Ð§   1ï¿½ï¿½ï¿½ï¿½Ð§
   uint8_t __pad;
   char    dev_name[DEVICE_NAME_MAX_SIZE];
 } wait_conn_t;
 wait_conn_t g_astWaitConnQueue[MAX_WAIT_CONNECT_NUM];
 
-// µÈ´ý¶ÁÐ´²Ù×÷·µ»Ø½á¹û¶ÓÁÐ¶¨Òå
+// ï¿½È´ï¿½ï¿½ï¿½Ð´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ø½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¶ï¿½ï¿½ï¿½
 #define MAX_CMD_WT_QUEUE_NUM 10
 #define OP_NOTIFY            0
 #define OP_READ              1
 #define OP_WRITE             2
 typedef struct {
-  uint16_t handle;    // À¶ÑÀÁ¬½Ó¾ä±ú
-  uint8_t  cmd_type;  // 0: ¿ªNotify   1:¶Á   2£ºÐ´
-  uint8_t  flag;      // 0: ÎÞÐ§    1£ºÓÐÐ§
+  uint16_t handle;    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¾ï¿½ï¿½
+  uint8_t  cmd_type;  // 0: ï¿½ï¿½Notify   1:ï¿½ï¿½   2ï¿½ï¿½Ð´
+  uint8_t  flag;      // 0: ï¿½ï¿½Ð§    1ï¿½ï¿½ï¿½ï¿½Ð§
   uint32_t startTick;
 } cmd_wt_t;
 cmd_wt_t g_astWtt[MAX_CMD_WT_QUEUE_NUM];
 
 /************************************************************************************
- *	@brief		À¶ÑÀ¶ÁÐ´ÃüÁîµÈ´ý½á¹ûÒì²½·µ»ØÈë¶Ó
- *	@details	ÔÚ·¢ËÍ¸øÀ¶ÑÀÉè±¸¶ÁÐ´Ö¸Áî³É¹¦ºó¼ÓÈëµÈ´ý¶ÓÁÐ£¬¶ÁÐ´»Øµ÷³É¹¦ºó·µ»ØºóÌ¨
+ *	@brief		ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ï¿½ï¿½ï¿½È´ï¿½ï¿½ï¿½ï¿½ï¿½ì²½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+ *	@details
+ *ï¿½Ú·ï¿½ï¿½Í¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½è±¸ï¿½ï¿½Ð´Ö¸ï¿½ï¿½É¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È´ï¿½ï¿½ï¿½ï¿½Ð£ï¿½ï¿½ï¿½Ð´ï¿½Øµï¿½ï¿½É¹ï¿½ï¿½ó·µ»Øºï¿½Ì¨
  *
  *	@param		pstWt
  *	@retval		void
@@ -75,8 +76,10 @@ void app_wt_queue_in(cmd_wt_t* pstWt) {
 }
 
 /************************************************************************************
- *	@brief		µÈ´ýÀ¶ÑÀÃüÁîÖ´ÐÐ½á¹û²Ù×÷³¬Ê±´¦Àí
- *	@details	ÊÜÓ°ÏìµÄ²Ù×÷ÓÐÌØÕ÷Í¨µÀ´ò¿ª¡¢¶Á¡¢Ð´, 2ÃëÎÞ¶ÁÐ´³É¹¦ÔòÏòºóÌ¨·µ»Ø³¬Ê±
+ *	@brief		ï¿½È´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö´ï¿½Ð½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½
+ *	@details
+ *ï¿½ï¿½Ó°ï¿½ï¿½Ä²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¨ï¿½ï¿½ï¿½ò¿ª¡ï¿½ï¿½ï¿½ï¿½ï¿½Ð´,
+ *2ï¿½ï¿½ï¿½Þ¶ï¿½Ð´ï¿½É¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¨ï¿½ï¿½ï¿½Ø³ï¿½Ê±
  *
  *	@param
  *	@retval		void
@@ -98,11 +101,11 @@ void app_wt_queue_timeout_clean(void) {
 }
 
 /************************************************************************************
- *	@brief		À¶ÑÀ¶ÁÐ´ÃüÁîÒì²½·µ»Ø
+ *	@brief		ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ï¿½ï¿½ï¿½ï¿½ì²½ï¿½ï¿½ï¿½ï¿½
  *	@details
  *
- *	@param		hdl    À¶ÑÀÁ¬½Ó¾ä±ú
- *	@param		pstr   ·µ»ØÊý¾Ý
+ *	@param		hdl    ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¾ï¿½ï¿½
+ *	@param		pstr   ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
  *	@retval		void
  ***********************************************************************************/
 void app_wt_return(uint16_t hdl, char* pstr) {
@@ -139,7 +142,7 @@ void app_wt_return(uint16_t hdl, char* pstr) {
 }
 
 void scan_device_info_clear(void) {
-  // Èç¹ûÕýÔÚÁ¬½ÓÄ³Ò»¸öÉè±¸£¬ÏÈ²»Çå³ýÉ¨ÃèÁÐ±í
+  // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä³Ò»ï¿½ï¿½ï¿½è±¸ï¿½ï¿½ï¿½È²ï¿½ï¿½ï¿½ï¿½É¨ï¿½ï¿½ï¿½Ð±ï¿½
   if (m_connecting) {
     return;
   }
@@ -179,11 +182,11 @@ bool ble_dev_isconnected(uint8_t* pAddr) {
 }
 
 /************************************************************************************
- *	@brief		ÉèÖÃÃèÊö·ûÊôÐÔ
+ *	@brief		ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
  *	@details
  *
- *	@param		conn_handle   Á¬½Ó¾ä±ú
- *	@param		desc_handle   ÃèÊö·û¾ä±ú
+ *	@param		conn_handle   ï¿½ï¿½ï¿½Ó¾ï¿½ï¿½
+ *	@param		desc_handle   ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
  *	@param		cccd          CCCDÖµ
  *	@retval		void
  ***********************************************************************************/
@@ -207,20 +210,19 @@ uint32_t ble_cccd_set(uint16_t conn_handle, uint16_t desc_handle, uint16_t cccd)
     LOGE("Open Notify error\r\n");
   } else {
     LOGI("Open Notify success\r\n");
-    app_ble_central_conn_state(true);
   }
 
   return err_code;
 }
 
 /************************************************************************************
- *	@brief		ÏòÖ¸¶¨Á¬½ÓÏÂµÄÌØÕ÷ÖµÐ´ÈëÊý¾Ý
+ *	@brief		ï¿½ï¿½Ö¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Âµï¿½ï¿½ï¿½ï¿½ï¿½ÖµÐ´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
  *	@details
  *
- *	@param		conn_handle   Á¬½Ó¾ä±ú
- *	@param		desc_handle   ÃèÊö·û¾ä±ú
- *	@param		pBuf          Ð´ÈëÊý¾ÝÖ¸Õë
- *	@param		usLen         Ð´ÈëÊý¾Ý³¤¶È
+ *	@param		conn_handle   ï¿½ï¿½ï¿½Ó¾ï¿½ï¿½
+ *	@param		desc_handle   ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+ *	@param		pBuf          Ð´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½
+ *	@param		usLen         Ð´ï¿½ï¿½ï¿½ï¿½ï¿½Ý³ï¿½ï¿½ï¿½
  *	@retval		bool
  ***********************************************************************************/
 uint32_t ble_char_write(uint16_t conn_handle, uint16_t desc_handle, uint8_t* pBuf,
@@ -241,11 +243,11 @@ uint32_t ble_char_write(uint16_t conn_handle, uint16_t desc_handle, uint8_t* pBu
 }
 
 /************************************************************************************
- *	@brief		É¨ÃèÖ¸¶¨ÌØÕ÷IDµÄCCCDÊôÐÔ
+ *	@brief		É¨ï¿½ï¿½Ö¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½IDï¿½ï¿½CCCDï¿½ï¿½ï¿½ï¿½
  *	@details
  *
- *	@param		char_uuid      ÌØÕ÷Öµ UUID
- *	@param		conn_handle    Á¬½Ó¾ä±ú
+ *	@param		char_uuid      ï¿½ï¿½ï¿½ï¿½Öµ UUID
+ *	@param		conn_handle    ï¿½ï¿½ï¿½Ó¾ï¿½ï¿½
  *	@retval		void
  ***********************************************************************************/
 static void cccd_descriptors_search(uint16_t char_uuid, uint16_t conn_handle) {
@@ -256,7 +258,7 @@ static void cccd_descriptors_search(uint16_t char_uuid, uint16_t conn_handle) {
   uint16_t                 hEnd     = 0;
   srv_char_t*              pstChars = &g_astDev[conn_handle].chars;
 
-  // ËÑË÷³õÊ¼ÌØÕ÷¾ä±ú¡£
+  // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   for (i = 0; i < pstChars->count; i++) {
     if (pstChars->char_data[i].uuid.uuid == char_uuid) {
       hStart = pstChars->char_data[i].value_handle + 1;
@@ -267,10 +269,10 @@ static void cccd_descriptors_search(uint16_t char_uuid, uint16_t conn_handle) {
   // Searching for the handle of the final characteristic if the characteristic is not
   // the last one in the service.
   if ((i < (pstChars->count - 1)) && (pstChars->char_data[i + 1].uuid.uuid != 0)) {
-    // Èç¹ûÌØÕ÷²»ÊÇ×îºóÒ»¸ö£¬Æô¶¯Ò»¸ö¾ä±ú£¬¸Ã¾ä±úµÈÓÚÏÂÒ»¸öÌØÕ÷µÄÉùÃ÷¾ä±ú¡£
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã¾ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     hEnd = pstChars->char_data[i + 1].decl_handle - 1;
   }
-  // ËÑË÷×îÖÕÌØÕ÷µÄ¾ä±ú¡£Èç¹û¸ÃÌØÕ÷ÊÇ·þÎñÖÐµÄ×îºóÒ»¸öÌØÕ÷£¬Ôò½áÊø¾ä±úµÈÓÚ·þÎñ½áÊø¾ä±ú
+  // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¾ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½ï¿½Ðµï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   else {
     for (uint8_t j = 0; j < g_astDev[conn_handle].service_count; j++) {
       if ((hStart > g_astDev[conn_handle].services[j].handle_range.start_handle)
@@ -284,16 +286,16 @@ static void cccd_descriptors_search(uint16_t char_uuid, uint16_t conn_handle) {
   hRange.start_handle = hStart;
   hRange.end_handle   = hEnd;
 
-  // ·¢ÏÖÃèÊö·ûÔÚÕÒµ½µÄ¾ä±ú·¶Î§ÄÚ¡£
+  // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òµï¿½ï¿½Ä¾ï¿½ï¿½ï¿½ï¿½Î§ï¿½Ú¡ï¿½
   err_code = sd_ble_gattc_descriptors_discover(conn_handle, &hRange);
   APP_ERROR_CHECK(err_code);
 }
 
 /************************************************************************************
- *	@brief		CCCDÃèÊö·û·¢ÏÖÏìÓ¦
+ *	@brief		CCCDï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦
  *	@details
  *
- *	@param		p_ble_gattc_evt    GATT¿Í»§¶ËÊÂ¼þÖ¸Õë
+ *	@param		p_ble_gattc_evt    GATTï¿½Í»ï¿½ï¿½ï¿½ï¿½Â¼ï¿½Ö¸ï¿½ï¿½
  *	@retval		void
  ***********************************************************************************/
 static void cccd_descriptors_discovery(ble_gattc_evt_t const* p_ble_gattc_evt) {
@@ -303,19 +305,19 @@ static void cccd_descriptors_discovery(ble_gattc_evt_t const* p_ble_gattc_evt) {
   // uint8_t     aucTmp[32] = { 0 };
 
   for (i = 0; i < pstChars->count; i++) {
-    // Èç¹û¿ÉÒÔÆôÓÃÍ¨Öª¡£
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¨Öªï¿½ï¿½
     if ((pstChars->char_data[i].char_props.notify
          || pstChars->char_data[i].char_props.indicate)
         && (pstChars->char_data[i].cccd_desc_handle == 0)) {
 
-      // ËÑË÷CCCDÃèÊö·û¾ä±ú
+      // ï¿½ï¿½ï¿½ï¿½CCCDï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
       cccd_descriptors_search(pstChars->char_data[i].uuid.uuid, hConn);
 
       return;
     }
   }
 
-  // ×Ô¶¯¿ªÆôNotify
+  // ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½Notify
   for (int j = 0; j < pstChars->count; j++) {
     if (pstChars->char_data[j].char_props.notify) {
       ble_cccd_set(hConn, pstChars->char_data[j].cccd_desc_handle, 0x01);
@@ -330,10 +332,10 @@ static void cccd_descriptors_discovery(ble_gattc_evt_t const* p_ble_gattc_evt) {
 }
 
 /************************************************************************************
- *	@brief		Ö÷·þÎñ·¢ÏÖÏìÓ¦
+ *	@brief		ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦
  *	@details	This function will handle the primary service discovery response.
  *
- *	@param		p_ble_gattc_evt GATT¿Í»§¶ËÊÂ¼þÖ¸Õë
+ *	@param		p_ble_gattc_evt GATTï¿½Í»ï¿½ï¿½ï¿½ï¿½Â¼ï¿½Ö¸ï¿½ï¿½
  *	@retval		void
  ***********************************************************************************/
 static void on_primary_srv_discovery_rsp(ble_gattc_evt_t const* p_ble_gattc_evt) {
@@ -353,7 +355,7 @@ static void on_primary_srv_discovery_rsp(ble_gattc_evt_t const* p_ble_gattc_evt)
   offset = g_astDev[hConn].srv_disc_offset;
   count  = p_prim_serv->count;
 
-  // Èç¹ûÃ»ÓÐÕÒµ½¸ü¶àµÄ·þÎñ¡£
+  // ï¿½ï¿½ï¿½Ã»ï¿½ï¿½ï¿½Òµï¿½ï¿½ï¿½ï¿½ï¿½Ä·ï¿½ï¿½ï¿½
   if ((count != 0) && (p_ble_gattc_evt->gatt_status == BLE_GATT_STATUS_SUCCESS)) {
     if ((count + offset) > MAX_SERVICE_COUNT) {
       usNum = MAX_SERVICE_COUNT - offset;
@@ -361,7 +363,7 @@ static void on_primary_srv_discovery_rsp(ble_gattc_evt_t const* p_ble_gattc_evt)
       usNum = count;
     }
 
-    // ±£´æÒµÎñÊý¾Ý¡£
+    // ï¿½ï¿½ï¿½ï¿½Òµï¿½ï¿½ï¿½ï¿½ï¿½Ý¡ï¿½
     memcpy((p_service + offset), p_prim_serv->services,
            usNum * sizeof(ble_gattc_service_t));
 
@@ -384,11 +386,11 @@ static void on_primary_srv_discovery_rsp(ble_gattc_evt_t const* p_ble_gattc_evt)
              p_service[i].handle_range.end_handle);
       }
 
-      // POS5813´òÓ¡»úÁ¬½ÓFFF0·þÎñ    MHT-P26´òÓ¡»úÁ¬½Ó18F0·þÎñ
+      // POS5813ï¿½ï¿½Ó¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½FFF0ï¿½ï¿½ï¿½ï¿½    MHT-P26ï¿½ï¿½Ó¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½18F0ï¿½ï¿½ï¿½ï¿½
       if (p_service[i].uuid.uuid == 0xFFF0 || p_service[i].uuid.uuid == 0x18F0) {
         p_handle_range = &p_service[i].handle_range;
         if (p_handle_range) {
-          // ÌØÕ÷µÄ·¢ÏÖ¡£
+          // ï¿½ï¿½ï¿½ï¿½ï¿½Ä·ï¿½ï¿½Ö¡ï¿½
           err_code = sd_ble_gattc_characteristics_discover(hConn, p_handle_range);
         }
 
@@ -401,19 +403,19 @@ static void on_primary_srv_discovery_rsp(ble_gattc_evt_t const* p_ble_gattc_evt)
       return;
     }
 
-    /* Èç¹ûÃ»ÓÐµ½´ï×îºóÒ»¸ö·þÎñ£¬Ôò±ØÐëÊ¹ÓÃÐÂµÄstart¾ä±úÔÙ´Îµ÷ÓÃ´Ëº¯Êý¡£ */
+    /* ï¿½ï¿½ï¿½Ã»ï¿½Ðµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½ï¿½ï¿½Âµï¿½startï¿½ï¿½ï¿½ï¿½Ù´Îµï¿½ï¿½Ã´Ëºï¿½ï¿½ï¿½ï¿½ï¿½ */
     err_code = sd_ble_gattc_primary_services_discover(
       hConn, p_prim_serv->services[count - 1].handle_range.end_handle + 1, NULL);
     APP_ERROR_CHECK(err_code);
   } else {
     g_astDev[hConn].service_count = offset;
 
-    // Ñ°ÕÒÆðÊ¼¾ä±ú·¶Î§¡£
+    // Ñ°ï¿½ï¿½ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½Î§ï¿½ï¿½
     for (int j = 0; j < offset; j++) {
       if (p_service[j].uuid.uuid == 0xFFF0 || p_service[i].uuid.uuid == 0x18F0) {
         p_handle_range = &p_service[j].handle_range;
         if (p_handle_range) {
-          // ÌØÕ÷µÄ·¢ÏÖ¡£
+          // ï¿½ï¿½ï¿½ï¿½ï¿½Ä·ï¿½ï¿½Ö¡ï¿½
           err_code = sd_ble_gattc_characteristics_discover(hConn, p_handle_range);
         }
 
@@ -430,10 +432,10 @@ static void on_primary_srv_discovery_rsp(ble_gattc_evt_t const* p_ble_gattc_evt)
 }
 
 /************************************************************************************
- *	@brief		ÃèÊö·û·¢ÏÖÏìÓ¦ÊÂ¼þ´¦Àí
+ *	@brief		ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½Â¼ï¿½ï¿½ï¿½ï¿½ï¿½
  *	@details
  *
- *	@param		p_ble_gattc_evt    GATT¿Í»§¶ËÊÂ¼þÖ¸Õë
+ *	@param		p_ble_gattc_evt    GATTï¿½Í»ï¿½ï¿½ï¿½ï¿½Â¼ï¿½Ö¸ï¿½ï¿½
  *	@retval		void
  ***********************************************************************************/
 static void on_desc_discovery_rsp(const ble_gattc_evt_t* const p_ble_gattc_evt) {
@@ -445,7 +447,7 @@ static void on_desc_discovery_rsp(const ble_gattc_evt_t* const p_ble_gattc_evt) 
 
   count = p_ble_gattc_evt->params.desc_disc_rsp.count;
 
-  // Èç¹ûÃ»ÓÐÕÒµ½¸ü¶àµÄÃèÊö·û¡£
+  // ï¿½ï¿½ï¿½Ã»ï¿½ï¿½ï¿½Òµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   if (count == 0) {
     LOGE("No descriptors for characteristic, notifications and indications "
          "not possible\r\n");
@@ -456,7 +458,7 @@ static void on_desc_discovery_rsp(const ble_gattc_evt_t* const p_ble_gattc_evt) 
     return;
   }
 
-  // Èç¹ûÕÒµ½ÃèÊö·û£¬½«ÆäÁ¬½Óµ½ÌØÕ÷¡£
+  // ï¿½ï¿½ï¿½ï¿½Òµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Óµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   for (uint8_t i = 0; i < count; i++) {
     if (p_ble_gattc_evt->params.desc_disc_rsp.descs[i].uuid.uuid
         == BLE_UUID_DESCRIPTOR_CLIENT_CHAR_CONFIG) {
@@ -483,7 +485,7 @@ static void on_desc_discovery_rsp(const ble_gattc_evt_t* const p_ble_gattc_evt) 
   }
 
   LOGE("----------------------------------------\r\n");
-  // Èç¹ûÃ»ÓÐÕÒµ½×îºóÒ»¸öÃèÊö·û£¬Ôò²éÕÒÒªËÑË÷µÄÐÂ¾ä±ú·¶Î§¡£
+  // ï¿½ï¿½ï¿½Ã»ï¿½ï¿½ï¿½Òµï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â¾ï¿½ï¿½ï¿½ï¿½Î§ï¿½ï¿½
   ble_gattc_handle_range_t handle_range;
   memset(&handle_range, 0, sizeof(handle_range));
 
@@ -491,14 +493,14 @@ static void on_desc_discovery_rsp(const ble_gattc_evt_t* const p_ble_gattc_evt) 
     p_ble_gattc_evt->params.desc_disc_rsp.descs[count - 1].handle + 1;
 
   for (uint8_t i = 0; i < pstChars->count; i++) {
-    // ËÑË÷½áÊø¾ä±ú£¬ËÑË÷ÃèÊö·û¡£
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     if ((handle_range.start_handle >= pstChars->char_data[i].value_handle)
         && (i < (pstChars->count - 1))) {
-      // Èç¹ûµ±Ç°ÌØÐÔ²»ÊÇ×îºóÊ¹ÓÃµÄ
+      // ï¿½ï¿½ï¿½ï¿½ï¿½Ç°ï¿½ï¿½ï¿½Ô²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½Ãµï¿½
       handle_range.end_handle = pstChars->char_data[i + 1].decl_handle - 1;
       break;
     }
-    // Èç¹û¸ÃÌØÕ÷×îºóÒ»´ÎÍ¶ÈëÊ¹ÓÃ£¬ÔòËÑË÷·þÎñ¶Ë¾ä±ú¡£
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½Í¶ï¿½ï¿½Ê¹ï¿½Ã£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë¾ï¿½ï¿½ï¿½ï¿½
     LOGI("cccd_descriptors_discovery");
     if (i == (pstChars->count - 1)) {
       for (uint8_t j = 0; j < g_astDev[hConn].service_count; j++) {
@@ -513,16 +515,16 @@ static void on_desc_discovery_rsp(const ble_gattc_evt_t* const p_ble_gattc_evt) 
     }
   }
 
-  // Èç¹ûÃ»ÓÐµ½´ï×îºóÒ»¸öÃèÊö·û£¬Ôò±ØÐëÊ¹ÓÃÐÂµÄ¾ä±ú·¶Î§ÔÙ´Îµ÷ÓÃ´Ëº¯Êý¡£
+  // ï¿½ï¿½ï¿½Ã»ï¿½Ðµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½ï¿½ï¿½ÂµÄ¾ï¿½ï¿½ï¿½ï¿½Î§ï¿½Ù´Îµï¿½ï¿½Ã´Ëºï¿½ï¿½ï¿½ï¿½ï¿½
   err_code = sd_ble_gattc_descriptors_discover(hConn, &handle_range);
   APP_ERROR_CHECK(err_code);
 }
 
 /************************************************************************************
- *	@brief		ÌØÕ÷ID·¢ÏÖÏìÓ¦
+ *	@brief		ï¿½ï¿½ï¿½ï¿½IDï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦
  *	@details
  *
- *	@param		p_ble_gattc_evt GATT¿Í»§¶ËÊÂ¼þÖ¸Õë
+ *	@param		p_ble_gattc_evt GATTï¿½Í»ï¿½ï¿½ï¿½ï¿½Â¼ï¿½Ö¸ï¿½ï¿½
  *	@retval		void
  ***********************************************************************************/
 static void on_chars_discovery_rsp(ble_gattc_evt_t const* p_ble_gattc_evt) {
@@ -549,7 +551,7 @@ static void on_chars_discovery_rsp(ble_gattc_evt_t const* p_ble_gattc_evt) {
       nCount = count;
     }
 
-    // ±£´æÌØÕ÷Êý¾Ý¡£
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý¡ï¿½
     for (i = 0; i < nCount; i++) {
       pstChars->char_data[i + offset].decl_handle =
         p_char_disc_rsp_evt->chars[i].handle_decl;
@@ -568,7 +570,7 @@ static void on_chars_discovery_rsp(ble_gattc_evt_t const* p_ble_gattc_evt) {
     g_astDev[hConn].char_disc_offset = offset;
   }
 
-  // Èç¹û×îºóÒ»¸öÌØÕ÷Ã»ÓÐ´ïµ½£¬Ñ°ÕÒÒ»¸öÐÂµÄ¾ä±ú·¶Î§¡£
+  // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½Ð´ïµ½ï¿½ï¿½Ñ°ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ÂµÄ¾ï¿½ï¿½ï¿½ï¿½Î§ï¿½ï¿½
   ble_gattc_handle_range_t handle_range;
 
   handle_range.start_handle = pstChars->char_data[offset - 1].value_handle + 1;
@@ -610,17 +612,17 @@ static void on_chars_discovery_rsp(ble_gattc_evt_t const* p_ble_gattc_evt) {
     return;
   }
 
-  // Èç¹ûÃ»ÓÐ´ïµ½×îºóÒ»¸öÌØÕ÷£¬Ôò±ØÐëÊ¹ÓÃÐÂµÄ¾ä±ú·¶Î§ÔÙ´Îµ÷ÓÃ´Ëº¯Êý¡£
+  // ï¿½ï¿½ï¿½Ã»ï¿½Ð´ïµ½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½ï¿½ï¿½ÂµÄ¾ï¿½ï¿½ï¿½ï¿½Î§ï¿½Ù´Îµï¿½ï¿½Ã´Ëºï¿½ï¿½ï¿½ï¿½ï¿½
   err_code =
     sd_ble_gattc_characteristics_discover(p_ble_gattc_evt->conn_handle, &handle_range);
   APP_ERROR_CHECK(err_code);
 }
 
 /************************************************************************************
- *	@brief		´¦Àí¶ÁÏìÓ¦µÄº¯Êý¡£
+ *	@brief		ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½Äºï¿½ï¿½ï¿½ï¿½ï¿½
  *	@details
  *
- *	@param		p_ble_gattc_evt    Ö¸ÏòGATT¿Í»§¶ËÊÂ¼þµÄÖ¸Õë¡£
+ *	@param		p_ble_gattc_evt    Ö¸ï¿½ï¿½GATTï¿½Í»ï¿½ï¿½ï¿½ï¿½Â¼ï¿½ï¿½ï¿½Ö¸ï¿½ë¡£
  *	@retval		void
  ***********************************************************************************/
 static void on_read_rsp(const ble_gattc_evt_t* const p_ble_gattc_evt) {
@@ -640,10 +642,10 @@ static void on_read_rsp(const ble_gattc_evt_t* const p_ble_gattc_evt) {
 }
 
 /************************************************************************************
- *	@brief		 ´¦ÀíÐ´ÏìÓ¦µÄº¯Êý¡£
+ *	@brief		 ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ï¿½Ó¦ï¿½Äºï¿½ï¿½ï¿½ï¿½ï¿½
  *	@details
  *
- *	@param		p_ble_gattc_evt Ö¸ÏòGATT¿Í»§¶ËÊÂ¼þµÄÖ¸Õë¡£
+ *	@param		p_ble_gattc_evt Ö¸ï¿½ï¿½GATTï¿½Í»ï¿½ï¿½ï¿½ï¿½Â¼ï¿½ï¿½ï¿½Ö¸ï¿½ë¡£
  *	@retval		void
  ***********************************************************************************/
 static void on_write_rsp(const ble_gattc_evt_t* const p_ble_gattc_evt) {
@@ -655,17 +657,17 @@ static void on_write_rsp(const ble_gattc_evt_t* const p_ble_gattc_evt) {
 
   btm_tx_dequeue();
 
-  // ÏÔÊ¾gattcÐ´×´Ì¬¡£
+  // ï¿½ï¿½Ê¾gattcÐ´×´Ì¬ï¿½ï¿½
   if (p_write_rsp->len) {
     LOGHEX("on_write_rsp:", 16, (uint8_t*)p_write_rsp->data, p_write_rsp->len);
   }
 }
 
 /************************************************************************************
- *	@brief		Ö÷»ú¶Ë¹ã²¥É¨ÃèÊÂ¼þ´¦Àí
+ *	@brief		ï¿½ï¿½ï¿½ï¿½ï¿½Ë¹ã²¥É¨ï¿½ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ï¿½ï¿½
  *	@details
  *
- *	@param		p_adv_report   ¹ã²¥ÊÂ¼þÊý¾Ý
+ *	@param		p_adv_report   ï¿½ã²¥ï¿½Â¼ï¿½ï¿½ï¿½ï¿½ï¿½
  *	@retval		void
  ***********************************************************************************/
 static void on_adv_report(ble_gap_evt_adv_report_t const* p_adv_report) {
@@ -678,7 +680,7 @@ static void on_adv_report(ble_gap_evt_adv_report_t const* p_adv_report) {
   adv_data.p_data   = (uint8_t*)p_adv_report->data.p_data;
   adv_data.data_len = p_adv_report->data.len;
 
-  // ´æÔÚÏàÍ¬µØÖ·¼ÇÂ¼£¬Á¢¼´·µ»Ø.
+  // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¬ï¿½ï¿½Ö·ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½.
   for (idx = 0; idx < DEVICE_TO_FIND_MAX; idx++) {
     if (memcmp(p_adv_report->peer_addr.addr, m_scaned_dev[idx].addr.addr,
                BLE_GAP_ADDR_LEN)
@@ -700,8 +702,8 @@ static void on_adv_report(ble_gap_evt_adv_report_t const* p_adv_report) {
   for (idx = 0; idx < DEVICE_TO_FIND_MAX; idx++) {
     if (!m_scaned_dev[idx].is_not_empty) {
       /**
-       * ËÑË÷·¢ÏÖÀ¶ÑÀÃû,ÏÈ°´Íê³ÉÀ¶ÑÀÃûÎ»ÖÃËÑË÷£¬ÈçÃ»ÓÐÕÒµ½£¬ÔÙ°´¶ÌÀ¶ÑÀÃûËÑË÷£¬Èç¹û»¹ÊÇÃ»ÓÐÕÒµ½£¬
-       * ÔòÍË³ö.
+       * ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½,ï¿½È°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½ï¿½Òµï¿½ï¿½ï¿½ï¿½Ù°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½ï¿½Òµï¿½ï¿½ï¿½
+       * ï¿½ï¿½ï¿½Ë³ï¿½.
        */
       field_len =
         ble_advdata_search(adv_data.p_data, adv_data.data_len, &dev_name_offset,
@@ -724,13 +726,13 @@ static void on_adv_report(ble_gap_evt_adv_report_t const* p_adv_report) {
       memcpy(aucDevNameTmp, &adv_data.p_data[dev_name_offset], field_len);
       aucDevNameTmp[field_len] = 0;
 
-      // °´×ÖÍ·¿´ÊÇ·ñÆ¥ÅäµÄÐèÒªËÑË÷µÄÀ¶ÑÀÃû,²»Æ¥ÅäÖ±½ÓÍË³ö
+      // ï¿½ï¿½ï¿½ï¿½Í·ï¿½ï¿½ï¿½Ç·ï¿½Æ¥ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½,ï¿½ï¿½Æ¥ï¿½ï¿½Ö±ï¿½ï¿½ï¿½Ë³ï¿½
       if (ut_exp_match(g_stSysConf.scanNameFilter, (char*)aucDevNameTmp) == false) {
         return;
       }
 
       /*
-       *¼ÓÈëµ½É¨ÃèÉè±¸ÁÐ±í
+       *ï¿½ï¿½ï¿½ëµ½É¨ï¿½ï¿½ï¿½è±¸ï¿½Ð±ï¿½
        */
       memset(m_scaned_dev[idx].adv_data, 0x0, sizeof(m_scaned_dev[idx].adv_data));
       memcpy((char*)&m_scaned_dev[idx].addr, (char*)&p_adv_report->peer_addr,
@@ -764,7 +766,7 @@ static void on_adv_report(ble_gap_evt_adv_report_t const* p_adv_report) {
       }
 
       /**
-       *ÅÐ¶Ï°×Ãûµ¥£¬Èç¹ûµ±Ç°É¨Ãèµ½µÄÉè±¸ÔÚ°×Ãûµ¥ÄÚ£¬ÔòÁ¢¼´Á¬½Ó; ·Ç°×Ãûµ¥Éè±¸£¬ÉÏ±¨ºóÌ¨
+       *ï¿½Ð¶Ï°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç°É¨ï¿½èµ½ï¿½ï¿½ï¿½è±¸ï¿½Ú°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½; ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½è±¸ï¿½ï¿½ï¿½Ï±ï¿½ï¿½ï¿½Ì¨
        */
       // if (app_whitelist_check(m_scaned_dev[idx].addr.addr)) {
       // if (m_connected_count < NRF_SDH_BLE_CENTRAL_LINK_COUNT) {
@@ -780,10 +782,10 @@ static void on_adv_report(ble_gap_evt_adv_report_t const* p_adv_report) {
 }
 
 /************************************************************************************
- *	@brief		BLEÊÂ¼þ´¦Àí
+ *	@brief		BLEï¿½Â¼ï¿½ï¿½ï¿½ï¿½ï¿½
  *	@details
  *
- *	@param		p_ble_evt À¶ÑÀÐ­ÒéÕ»ÊÂ¼þ
+ *	@param		p_ble_evt ï¿½ï¿½ï¿½ï¿½Ð­ï¿½ï¿½Õ»ï¿½Â¼ï¿½
  *	@retval		void
  ***********************************************************************************/
 void on_ble_central_evt(ble_evt_t const* p_ble_evt) {
@@ -832,7 +834,7 @@ void on_ble_central_evt(ble_evt_t const* p_ble_evt) {
          p_connected_evt->conn_params.slave_latency,
          p_connected_evt->conn_params.conn_sup_timeout);
 
-    // ¿ªÊ¼·¢ÏÖ·þÎñ.
+    // ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½.
     // sd_ble_gattc_primary_services_discover(conn_handle, 1, NULL);
 
     // LOGI("BLE_GAP_EVT_CONNECTED handle:%d ", conn_handle);
@@ -840,14 +842,14 @@ void on_ble_central_evt(ble_evt_t const* p_ble_evt) {
     // p_addr[5],
     //             p_addr[4], p_addr[3], p_addr[2], p_addr[1], p_addr[0]);
 
-    // Á¬½Ó¿ªÊ¼¼à²ârssi
-    /* conn_handle: µ±Ç°Á¬½Ó¾ä±ú
+    // ï¿½ï¿½ï¿½Ó¿ï¿½Ê¼ï¿½ï¿½ï¿½rssi
+    /* conn_handle: ï¿½ï¿½Ç°ï¿½ï¿½ï¿½Ó¾ï¿½ï¿½
        threshold_dbm :
-       ãÐÖµµ¥Î»ÊÇdbm£¬µ±rssiÓëÉÏÒ»´ÎÊÕµ½µÄrssi²îÖµ´óÓÚµÈÓÚÕâ¸öãÐÖµÊ±¾Í»á
-       ²úÉúBLE_GAP_EVT_RSSI_CHANGED ÊÂ¼þ µ±ËûµÈÓÚBLE_GAP_RSSI_THRESHOLD_INVALIDÊ±
-       BLE_GAP_EVT_RSSI_CHANGEDÊÂ¼þ½«±»¹Ø±Õ²»»á²úÉú
-       skip_count : Á¬Ðøskip_count´Î³¬¹ýthreshold_dbmãÐÖµ²úÉú BLE_GAP_EVT_RSSI_CHANGED
-       ÊÂ¼þ£¬Ïàµ±ÓÚÒ»¸öÏû³ý¶¶¶¯×÷ÓÃ */
+       ï¿½ï¿½Öµï¿½ï¿½Î»ï¿½ï¿½dbmï¿½ï¿½ï¿½ï¿½rssiï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½Õµï¿½ï¿½ï¿½rssiï¿½ï¿½Öµï¿½ï¿½ï¿½Úµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÖµÊ±ï¿½Í»ï¿½
+       ï¿½ï¿½ï¿½ï¿½BLE_GAP_EVT_RSSI_CHANGED ï¿½Â¼ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½BLE_GAP_RSSI_THRESHOLD_INVALIDÊ±
+       BLE_GAP_EVT_RSSI_CHANGEDï¿½Â¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ø±Õ²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+       skip_count : ï¿½ï¿½ï¿½ï¿½skip_countï¿½Î³ï¿½ï¿½ï¿½threshold_dbmï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½ BLE_GAP_EVT_RSSI_CHANGED
+       ï¿½Â¼ï¿½ï¿½ï¿½ï¿½àµ±ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
     // sd_ble_gap_rssi_start(conn_handle, 0, 0);
     break;
 
@@ -861,7 +863,6 @@ void on_ble_central_evt(ble_evt_t const* p_ble_evt) {
 
     g_astDev[conn_handle].connected = false;
     m_connected                     = false;
-    app_ble_central_conn_state(false);
 
     for (i = 0; i < g_astDev[conn_handle].chars.count; i++) {
       if (g_astDev[conn_handle].chars.char_data->uuid.type != BLE_UUID_TYPE_BLE) {
@@ -878,6 +879,9 @@ void on_ble_central_evt(ble_evt_t const* p_ble_evt) {
     LOGD("CENTRAL: Disconnected, handle: %d, reason: 0x%x\r\n", conn_handle,
          p_gap_evt->params.disconnected.reason);
 
+    // æ–­å¼€è¿žæŽ¥æ—¶åœæ­¢EMGé‡‡é›†
+    ADC_Disable();
+
     if (m_connecting == false) {
       LOGI("scan_start\r\n");
       app_scan_start();
@@ -888,7 +892,7 @@ void on_ble_central_evt(ble_evt_t const* p_ble_evt) {
     //         p_ble_evt->evt.gap_evt.params.disconnected.reason);
     // app_bg_mesg_report((char*)aucTmp);
 
-    // ¶Ï¿ªÊµ¼ÊÁ¬½ÓÔòrssi stop
+    // ï¿½Ï¿ï¿½Êµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½rssi stop
     // sd_ble_gap_rssi_stop(conn_handle);
     //////////////////////////////////////////////////////////////////////////////////
 
@@ -915,7 +919,7 @@ void on_ble_central_evt(ble_evt_t const* p_ble_evt) {
          p_gap_evt->params.conn_param_update_request.conn_params.min_conn_interval,
          p_gap_evt->params.conn_param_update_request.conn_params.slave_latency);
 
-    // ¿ªÊ¼·¢ÏÖ·þÎñ.
+    // ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½.
     sd_ble_gattc_primary_services_discover(p_gap_evt->conn_handle, 1, NULL);
     break;
 
@@ -982,7 +986,7 @@ void on_ble_central_evt(ble_evt_t const* p_ble_evt) {
          *((uint8_t*)&p_ble_evt->evt.gap_evt.params.auth_status.kdist_own),
          *((uint8_t*)&p_ble_evt->evt.gap_evt.params.auth_status.kdist_peer));
 
-    // ¶ÔÓÚÐèÒª°ó¶¨Åä¶ÔµÄÉè±¸£¬ÔÚÍê³É°ó¶¨Åä¶ÔºóÖØÐÂ·¢ÏÖ¶©ÔÄ·þÎñ.
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ôµï¿½ï¿½è±¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É°ï¿½ï¿½ï¿½Ôºï¿½ï¿½ï¿½ï¿½Â·ï¿½ï¿½Ö¶ï¿½ï¿½Ä·ï¿½ï¿½ï¿½.
     // sd_ble_gattc_primary_services_discover(p_ble_evt->evt.gap_evt.conn_handle, 1,
     // NULL);
 
@@ -1061,7 +1065,7 @@ void on_ble_central_evt(ble_evt_t const* p_ble_evt) {
     break;
 
   case BLE_GATTC_EVT_HVX:
-    // ÊÕµ½Indication ÀàÐÍÊý¾Ý,»Ø¸´È·ÈÏ.
+    // ï¿½Õµï¿½Indication ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½,ï¿½Ø¸ï¿½È·ï¿½ï¿½.
     if (p_ble_evt->evt.gattc_evt.params.hvx.type == BLE_GATT_HVX_INDICATION) {
       err_code = sd_ble_gattc_hv_confirm(p_ble_evt->evt.gattc_evt.conn_handle,
                                          p_ble_evt->evt.gattc_evt.params.hvx.handle);
@@ -1095,7 +1099,7 @@ void on_ble_central_evt(ble_evt_t const* p_ble_evt) {
     memcpy((char*)aucTmp + 15, (char*)p_ble_evt->evt.gattc_evt.params.hvx.data,
            data_len);
 
-    // µ÷ÊÔÊä³önotifications »ò indication Êý¾Ý.
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½notifications ï¿½ï¿½ indication ï¿½ï¿½ï¿½ï¿½.
     // sd_ble_gap_rssi_get(conn_handle, &rssi, &channel);
     LOGD("%s:[%d:  %s  CHAR:%X] %s\r\n",
          (p_ble_evt->evt.gattc_evt.params.hvx.type != BLE_GATT_HVX_NOTIFICATION) ? "I"
@@ -1108,7 +1112,7 @@ void on_ble_central_evt(ble_evt_t const* p_ble_evt) {
     // LOGHEX("Notify:", 16, (uint8_t*)p_ble_evt->evt.gattc_evt.params.hvx.data,
     // data_len);
 
-    // Èç¹ûÁ¬½Ó´òÓ¡»úºó£¬´òÓ¡»úÖ÷¶¯·¢Êý¾Ý³öÀ´£¬¿ÉÄÜÊÇ´òÓ¡»ú»¹Ã»ÓÐÆô¶¯³É¹¦£¬ÕâÀïÖ÷¶¯¶ÏÏßÖØÁ¬
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó´ï¿½Ó¡ï¿½ï¿½ï¿½ó£¬´ï¿½Ó¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç´ï¿½Ó¡ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     LOGE("PRINTER ERROR~~~   Reconnect...\r\n");
     app_ble_disconnect_dev(p_addr);
 
@@ -1119,7 +1123,7 @@ void on_ble_central_evt(ble_evt_t const* p_ble_evt) {
   }
 }
 
-// uint8_t s_ucScanlistClearInterval = 0;  // Çå³ýÉ¨ÃèÁÐ±í¼ÆÊý£¬30ÃëÎªµ¥Î»
+// uint8_t s_ucScanlistClearInterval = 0;  // ï¿½ï¿½ï¿½É¨ï¿½ï¿½ï¿½Ð±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½30ï¿½ï¿½Îªï¿½ï¿½Î»
 
 // static volatile int s_iScanStartRetry = 0;
 
@@ -1132,7 +1136,7 @@ void scan_management(void* p_context) {
 }
 
 /************************************************************************************
- *	@brief		ÖÐÐÄ¶ËÉ¨Ãè¹¦ÄÜ³õÊ¼»¯
+ *	@brief		ï¿½ï¿½ï¿½Ä¶ï¿½É¨ï¿½è¹¦ï¿½Ü³ï¿½Ê¼ï¿½ï¿½
  *	@details
  *
  *	@param
@@ -1148,7 +1152,7 @@ void app_scan_init(void) {
 }
 
 /************************************************************************************
- *	@brief		¿ªÊ¼É¨Ãè
+ *	@brief		ï¿½ï¿½Ê¼É¨ï¿½ï¿½
  *	@details
  *
  *	@param
@@ -1177,7 +1181,7 @@ void app_scan_start(void) {
 }
 
 /************************************************************************************
- *	@brief		Í£Ö¹É¨Ãè
+ *	@brief		Í£Ö¹É¨ï¿½ï¿½
  *	@details
  *
  *	@param
@@ -1192,7 +1196,7 @@ void app_scan_stop(void) {
 }
 
 /************************************************************************************
- *	@brief    Á¬½ÓÉè±¸
+ *	@brief    ï¿½ï¿½ï¿½ï¿½ï¿½è±¸
  *	@details
  *
  *	@param		pName
@@ -1208,7 +1212,7 @@ int app_ble_connect_dev(char* pName, uint8_t* pAddr) {
   stPeerAddr.addr_type    = 0;  // BLE_GAP_ADDR_TYPE_RANDOM_STATIC;
   LOGI("CENTRAL: Attemp connect to %s\r\n", pName);
 
-  // µ¥¶ÀÉèÖÃÁ¬½ÓÊ±µÄÉ¨Ãè²ÎÊý£¬¼Ó¿ìÁ¬½ÓËÙ¶È
+  // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½É¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ù¶ï¿½
   scan_param.active        = 1;
   scan_param.interval      = 80;    // units of 0.625 millisecond
   scan_param.window        = 64;    // units of 0.625 millisecond
@@ -1232,12 +1236,12 @@ int app_ble_connect_dev(char* pName, uint8_t* pAddr) {
 }
 
 /************************************************************************************
- *	@brief		¶Ï¿ªÉè±¸Á¬½Ó
+ *	@brief		ï¿½Ï¿ï¿½ï¿½è±¸ï¿½ï¿½ï¿½ï¿½
  *	@details
  *
  *	@param		pName
  *	@param		pAddr
- *	@retval		int  -1:²ÎÊý´íÎó    -2£ºÉè±¸Î´Á¬½Ó   -3:¶Ï¿ª´íÎó
+ *	@retval		int  -1:ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½    -2ï¿½ï¿½ï¿½è±¸Î´ï¿½ï¿½ï¿½ï¿½   -3:ï¿½Ï¿ï¿½ï¿½ï¿½ï¿½ï¿½
  ***********************************************************************************/
 int app_ble_disconnect_dev(uint8_t* pAddr) {
   ret_code_t err_code;
@@ -1317,7 +1321,7 @@ int app_char_read(uint8_t* pMac, uint16_t usChar) {
  *	@param		usChar
  *	@param		pData
  *	@param		len
- *	@retval		int   0:ÕýÈ·  -1:Î´Á¬½Ó   -2£ºÎ´ÖªChar
+ *	@retval		int   0:ï¿½ï¿½È·  -1:Î´ï¿½ï¿½ï¿½ï¿½   -2ï¿½ï¿½Î´ÖªChar
  ***********************************************************************************/
 int app_write_data(uint8_t* pMac, uint16_t usChar, uint8_t* pData, uint16_t len) {
   uint32_t bRet  = 0;
@@ -1452,7 +1456,7 @@ void btm_tx_dequeue(void) {
 
   bRet = btm_cent_send_data(pBtlEle->uuid, pBtlEle->data, pBtlEle->data_len);
 
-  // ·¢ËÍ³É¹¦£¬³ö¶Ó
+  // ï¿½ï¿½ï¿½Í³É¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
   if (bRet == NRF_SUCCESS) {
     queue_get(&s_qBtmTx, &stBtmEle);
   }
@@ -1471,7 +1475,7 @@ int btm_cent_send_data(uint16_t usChar, uint8_t* pData, uint16_t len) {
 
         bRet = ble_char_write(g_astDev[i].hConn,
                               g_astDev[i].chars.char_data[j].value_handle, pData, len);
-        // ¨C Á¬½Ó¾ä±ú ¨C ÃèÊö·û¾ä±ú¨C Ð´ÈëÊý¾ÝÖ¸Õë-Ð´ÈëÊý¾Ý³¤¶È
+        // ï¿½C ï¿½ï¿½ï¿½Ó¾ï¿½ï¿½ ï¿½C ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½C Ð´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½-Ð´ï¿½ï¿½ï¿½ï¿½ï¿½Ý³ï¿½ï¿½ï¿½
         LOGE("Write data, ret:%d\r\n", bRet);
 
         return bRet;
@@ -1544,7 +1548,7 @@ int btm_wait_connect_dev(char* pName, uint8_t* pAddr) {
 }
 
 void btm_cent_init(void) {
-  // app_scan_init();       //¿Í»§¶ËÉ¨Ãè
+  // app_scan_init();       //ï¿½Í»ï¿½ï¿½ï¿½É¨ï¿½ï¿½
   queue_create(&s_qBtmTx, &s_btmTxElem[0], BTM_CENT_TX_QUEUE_SIZE,
                sizeof(btm_tx_elem_t));
 
