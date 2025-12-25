@@ -206,27 +206,36 @@ void adcCallbackFunc(nrf_drv_saadc_evt_t const* pEvent) {
       nrf_drv_saadc_buffer_convert(pEvent->data.done.p_buffer, SAMPLES_IN_BUFFER);
     APP_ERROR_CHECK(err_code);
     if (adc_mode) {
-      uint16_t A1      = pEvent->data.done.p_buffer[1];
-      A1               = ADC_RESULT_IN_MILLI_VOLTS_EMG(A1);
-      float EMGSignal  = Filter((float)A1);
-      int   EMGEnvelop = getEnvelop(fabs(EMGSignal));
-      if (EMGEnvelop >= EMG_limit)  // 是否佩戴正确
-        my_flag.EMG_error = 1;
-      else
-        my_flag.EMG_error = 0;
-      // LOGI("EMGEnvelop = %d\r\n", EMGEnvelop);
-      emg_num = EMGEnvelop;
+      uint16_t A1 = pEvent->data.done.p_buffer[1];
+      // 检查ADC原始值是否在正常范围内（12位ADC的范围是0-4095）
+      if (A1 <= 4095) {
+        A1               = ADC_RESULT_IN_MILLI_VOLTS_EMG(A1);
+        float EMGSignal  = Filter((float)A1);
+        int   EMGEnvelop = getEnvelop(fabs(EMGSignal));
+        if (EMGEnvelop >= EMG_limit)  // 是否佩戴正确
+          my_flag.EMG_error = 1;
+        else
+          my_flag.EMG_error = 0;
+        // LOGI("EMGEnvelop = %d\r\n", EMGEnvelop);
+        emg_num = EMGEnvelop;
+      }
+      // 如果ADC原始值异常，不更新emg_num，保持原有值
     }
     // emg_num[num] = EMGEnvelop;
     uint16_t A0 = pEvent->data.done.p_buffer[0];
-    A0          = ADC_RESULT_IN_MILLI_VOLTS(A0);
-    if (A0 <= CELL_limit)
-      my_flag.Cell_error = 1;
-    else
-      my_flag.Cell_error = 0;
-    // LOGD("val=%d\r\n", A0);
-    cell_num = A0;
-    memset(pEvent->data.done.p_buffer, 0x00, SAMPLES_IN_BUFFER);
+    // 检查ADC原始值是否在正常范围内
+    if (A0 <= 4095) {
+      A0 = ADC_RESULT_IN_MILLI_VOLTS(A0);
+      if (A0 <= CELL_limit)
+        my_flag.Cell_error = 1;
+      else
+        my_flag.Cell_error = 0;
+      // LOGD("val=%d\r\n", A0);
+      cell_num = A0;
+    }
+    // 使用正确的缓冲区大小常量来清空数据
+    memset(pEvent->data.done.p_buffer, 0x00,
+           sizeof(nrf_saadc_value_t) * SAMPLES_IN_BUFFER);
     // num++;
     // if (num > CACHE_NUM)
     //   num = 0;
@@ -241,13 +250,26 @@ int getEnvelop(int abs_emg) {
 // 窗口
 #define BUFFER_SIZE 128                     // 窗口大小
   static int circular_buffer[BUFFER_SIZE];  // 环形数组
-  static int data_index, sum;               // 数据索引
+  static int data_index, sum;
+  // 额外的平滑滤波器参数
+  static int smooth_buffer[8];  // 8点平滑窗口
+  static int smooth_index = 0;
+  static int smooth_sum   = 0;
 
   sum -= circular_buffer[data_index];
   sum += abs_emg;
   circular_buffer[data_index] = abs_emg;
   data_index                  = (data_index + 1) % BUFFER_SIZE;
-  return (sum / BUFFER_SIZE) * 2;
+
+  int raw_envelop = (sum / BUFFER_SIZE) * 2;
+
+  // 应用额外的移动平均平滑滤波器
+  smooth_sum -= smooth_buffer[smooth_index];
+  smooth_sum += raw_envelop;
+  smooth_buffer[smooth_index] = raw_envelop;
+  smooth_index                = (smooth_index + 1) % 8;
+
+  return smooth_sum / 8;
 }
 
 /**************************** 滤波 由软件生成 ************************************/
