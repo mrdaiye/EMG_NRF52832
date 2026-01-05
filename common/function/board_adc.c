@@ -16,8 +16,12 @@
 #include "nrf_drv_ppi.h"
 #include "nrfx_ppi.h"
 
-#define EMG_limit  950
-#define CELL_limit 350
+#define EMG_limit      800
+#define CELL_limit     350
+#define JUMP_THRESHOLD 5    // 跳变抑制阈值，当变化小于1时保持原值
+#define EMA_ALPHA      0.2  // 指数移动平均系数
+#define MAX_EMG_VALUE  200  // EMG数据最大值限制
+#define MIN_EMG_VALUE  0    // EMG数据最小值限制
 
 extern All_flag my_flag;
 extern int16_t  cell_num;
@@ -33,7 +37,9 @@ nrf_saadc_value_t adc_buffer[2][SAMPLES_IN_BUFFER_adc];  // 双缓存
 
 /*电池adc，emg数据缓存*/
 // #define CACHE_NUM 5
-static uint8_t adc_mode = 0;
+static uint8_t adc_mode        = 0;
+static int     last_emg_value  = 0;      // 上一次有效的EMG值
+static bool    emg_initialized = false;  // EMA初始化标志
 
 /*timer1*/
 static void timer1_event_handler(nrf_timer_event_t event_type, void* p_context) {
@@ -208,54 +214,61 @@ void adcCallbackFunc(nrf_drv_saadc_evt_t const* pEvent) {
     if (adc_mode) {
       uint16_t A1 = pEvent->data.done.p_buffer[1];
       // 检查ADC原始值是否在正常范围内（12位ADC的范围是0-4095）
-      if (A1 <= 4095) {
+      if (A1 <= 4095) {  // 检查是否超出范围，数据溢出
         A1               = ADC_RESULT_IN_MILLI_VOLTS_EMG(A1);
         float EMGSignal  = Filter((float)A1);
         int   EMGEnvelop = getEnvelop(fabs(EMGSignal));
         if (EMGEnvelop >= EMG_limit)  // 是否佩戴正确
-          my_flag.EMG_error = 1;
-        else
+          my_flag.EMG_error = 1;      // 异常标志位，不更新数据值。。。
+        ///*******传感器可能异常，需要等待15秒（振荡恢复时间），稳定。********/
+        else {  // 否则正常更新数据值
           my_flag.EMG_error = 0;
-        // LOGI("EMGEnvelop = %d\r\n", EMGEnvelop);
-        emg_num = EMGEnvelop;
+          emg_num           = EMGEnvelop;
+        }
       }
-      // 如果ADC原始值异常，不更新emg_num，保持原有值
+      // 如果A1超出范围，不更新emg_num，保持原有值
     }
-    // emg_num[num] = EMGEnvelop;
-    uint16_t A0 = pEvent->data.done.p_buffer[0];
+    uint16_t A0 = pEvent->data.done.p_buffer[0];  // 电池电压采集
     // 检查ADC原始值是否在正常范围内
-    if (A0 <= 4095) {
+    if (A0 <= 4095) {  // 检查是否超出范围，数据溢出
       A0 = ADC_RESULT_IN_MILLI_VOLTS(A0);
       if (A0 <= CELL_limit)
         my_flag.Cell_error = 1;
       else
         my_flag.Cell_error = 0;
-      // LOGD("val=%d\r\n", A0);
       cell_num = A0;
     }
     // 使用正确的缓冲区大小常量来清空数据
     memset(pEvent->data.done.p_buffer, 0x00,
            sizeof(nrf_saadc_value_t) * SAMPLES_IN_BUFFER);
-    // num++;
-    // if (num > CACHE_NUM)
-    //   num = 0;
   }
 }
 
 /*********************************************************************
  * LOCAL FUNCTIONS
  */
-// 包络检测: BUFFER_SIZE个数据均值
+// 包络检测: 增强版 - 添加跳变抑制和数据有效性判断
 int getEnvelop(int abs_emg) {
-// 窗口
-#define BUFFER_SIZE 128                     // 窗口大小
-  static int circular_buffer[BUFFER_SIZE];  // 环形数组
-  static int data_index, sum;
-  // 额外的平滑滤波器参数
-  static int smooth_buffer[8];  // 8点平滑窗口
-  static int smooth_index = 0;
-  static int smooth_sum   = 0;
+#define BUFFER_SIZE 128                       // 窗口大小
+  static int   circular_buffer[BUFFER_SIZE];  // 环形数组
+  static int   data_index, sum;
+  // 增强的平滑滤波器参数 - 从8点增加到16点
+  static int   smooth_buffer[16];  // 16点平滑窗口
+  static int   smooth_index = 0;
+  static int   smooth_sum   = 0;
+  // 指数移动平均(EMA)滤波器参数
+  static float ema_value    = 0;
+  static bool  ema_init     = false;
 
+  // 数据有效性判断 - 排除异常值
+  if (abs_emg < MIN_EMG_VALUE) {
+    abs_emg = MIN_EMG_VALUE;
+  }
+  if (abs_emg > MAX_EMG_VALUE) {
+    abs_emg = MAX_EMG_VALUE;
+  }
+
+  // 更新环形缓冲区
   sum -= circular_buffer[data_index];
   sum += abs_emg;
   circular_buffer[data_index] = abs_emg;
@@ -263,13 +276,40 @@ int getEnvelop(int abs_emg) {
 
   int raw_envelop = (sum / BUFFER_SIZE) * 2;
 
-  // 应用额外的移动平均平滑滤波器
+  // 应用增强的移动平均平滑滤波器(16点)
   smooth_sum -= smooth_buffer[smooth_index];
   smooth_sum += raw_envelop;
   smooth_buffer[smooth_index] = raw_envelop;
-  smooth_index                = (smooth_index + 1) % 8;
+  smooth_index                = (smooth_index + 1) % 16;
 
-  return smooth_sum / 8;
+  int smoothed_envelop = smooth_sum / 16;
+
+  // 应用指数移动平均(EMA)滤波 - 进一步平滑
+  if (!ema_init) {
+    ema_value = smoothed_envelop;
+    ema_init  = true;
+  } else {
+    ema_value = EMA_ALPHA * smoothed_envelop + (1 - EMA_ALPHA) * ema_value;
+  }
+
+  int ema_result = (int)(ema_value + 0.5f);
+
+  // 跳变抑制机制 - 当变化小于阈值时保持原值
+  if (!emg_initialized) {
+    last_emg_value  = ema_result;
+    emg_initialized = true;
+    return ema_result;
+  }
+
+  int diff = ema_result - last_emg_value;
+  if (abs(diff) < JUMP_THRESHOLD) {
+    // 变化小于阈值，保持原值
+    return last_emg_value;
+  } else {
+    // 更新当前值
+    last_emg_value = ema_result;
+    return ema_result;
+  }
 }
 
 /**************************** 滤波 由软件生成 ************************************/
